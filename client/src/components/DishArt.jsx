@@ -1,6 +1,6 @@
-// The dish inside its Moroccan arch. The AI picks the drawing with recipe.art.
+// The dish on a Moroccan table, seen through an arch. The AI picks the drawing with recipe.art.
 import { useId } from 'react';
-import { archWindow } from '../utils/shapes.js';
+import { archWindow, STAR } from '../utils/shapes.js';
 import { ZelligePattern } from './Zellige.jsx';
 
 const drawings = {
@@ -89,7 +89,7 @@ const drawings = {
       <path d="M-26-2h52M-46 14h92" stroke="#FBE3AE" strokeWidth="5" strokeLinecap="round" strokeDasharray="7 10" />
     </>
   ),
-  bowl: (
+  salad: (
     <>
       <path d="M-84-4H84c0 48-34 78-84 78S-84 44-84-4Z" fill="#FFFFFF" />
       <path d="M-79 16H79c-2 8-5 14-9 20H-70c-4-6-7-12-9-20Z" fill="#17287A" />
@@ -101,31 +101,103 @@ const drawings = {
       <path d="M-14-12h22M44-12h14M-58-10h10" stroke="#FBE3AE" strokeWidth="6" strokeLinecap="round" />
     </>
   ),
+  soup: (
+    <>
+      <path d="M-84-6H84c0 50-34 80-84 80S-84 44-84-6Z" fill="#2E7D62" />
+      <path d="M-80 14H80c-2 8-5 14-9 20H-71c-4-6-7-12-9-20Z" fill="#F7F1E8" />
+      <path d="M-62 24l8-6 8 6-8 6ZM-30 24l8-6 8 6-8 6ZM2 24l8-6 8 6-8 6ZM34 24l8-6 8 6-8 6Z" fill="#C8553D" />
+      <ellipse cy="-6" rx="84" ry="24" fill="#F7F1E8" />
+      <ellipse cy="-5" rx="74" ry="18" fill="#C4502F" />
+      <circle cx="-30" cy="-8" r="7" fill="#E3B36A" />
+      <circle cx="-8" cy="2" r="7" fill="#E3B36A" />
+      <circle cx="26" cy="-9" r="7" fill="#E3B36A" />
+      <path d="M-48 0c6-5 12-4 14 0-5 4-10 4-14 0ZM6-13c6-5 12-4 14 0-5 4-10 4-14 0ZM40 2c6-5 12-4 14 0-5 4-10 4-14 0Z" fill="#4E8A4B" />
+      <path d="M-22-40c-8 8 8 14 0 24M4-46c-8 9 8 16 0 27M30-40c-8 8 8 14 0 24" fill="none" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.7" />
+    </>
+  ),
+  couscous: (
+    <>
+      <path d="M-34 56h68l8 18h-84Z" fill="#17287A" />
+      <path d="M-92 22H92c-4 24-34 38-92 38S-88 46-92 22Z" fill="#FFFFFF" />
+      <path d="M-84 34H84c-3 5-8 9-14 12H-70c-6-3-11-7-14-12Z" fill="#17287A" />
+      <path d="M-80 22C-70-12-40-48 0-48s70 36 80 70Z" fill="#F0C766" />
+      <path d="M80 22C70-12 40-48 0-48c30 14 44 42 46 70Z" fill="#DDAE45" />
+      <path d="M-20-44c-10 14-18 34-20 58l14 2c0-22 4-42 12-58Z" fill="#E5822E" />
+      <path d="M8-48c10 16 16 36 16 62l14-2c-2-24-10-44-20-58Z" fill="#6D9A4C" />
+      <path d="M-8-50C-14-28-10-6-4 14L10 14C12-8 10-30 4-50Z" fill="#D9694F" />
+      <circle cx="-54" cy="8" r="5" fill="#FBE8C2" />
+      <circle cx="58" cy="10" r="5" fill="#FBE8C2" />
+      <circle cx="-26" cy="-46" r="6" fill="#FBE8C2" />
+      <circle cx="26" cy="-44" r="6" fill="#FBE8C2" />
+      <circle cx="0" cy="-54" r="7" fill="#FBE8C2" />
+    </>
+  ),
 };
 
-// The colour behind each dish.
-const backgrounds = { eggs: 'var(--primary)', bowl: 'var(--gold)', toast: 'var(--gold)', tajine: 'var(--primary)' };
+// The colour of the wall behind each dish.
+const backgrounds = {
+  eggs: 'var(--tile-blue)',
+  toast: 'var(--tile-saffron)',
+  tajine: 'var(--tile-blue)',
+  salad: 'var(--tile-saffron)',
+  soup: 'var(--tile-saffron)',
+  couscous: 'var(--tile-green)',
+};
 
-function Arch({ width, height, head, scale, art, className }) {
-  const id = useId();
+// A glass of mint tea.
+function TeaGlass() {
   return (
-    <svg className={className} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-      <ZelligePattern id={id} scale={0.35} centerX={width / 2} strokeWidth={2.6} />
-      <path d={archWindow(width, height, head, 1)} fill="var(--field)" stroke="var(--gold)" strokeWidth="1.5" />
-      <path d={archWindow(width, height, head, 1)} fill={`url(#${id})`} opacity="0.3" />
-      <path d={archWindow(width, height, head, 11)} fill={backgrounds[art]} />
-      <g transform={`translate(${width / 2} ${height * 0.6}) scale(${scale})`}>{drawings[art]}</g>
-    </svg>
+    <g>
+      <path d="M-20-34H20L15 34H-15Z" fill="#FFFFFF" opacity="0.35" />
+      <path d="M-18-16H18L14.5 30H-14.5Z" fill="#C98A1E" />
+      <path d="M-18-16H18L17-8H-17Z" fill="#F0C766" />
+      <path d="M-6-14C-14-30-8-44 2-50c4 12 4 24-2 36M2-16c4-14 12-20 22-20-2 12-10 20-20 22" fill="#4E8A4B" />
+      <path d="M-19-24H19M-16 14H16" stroke="#F2C14E" strokeWidth="3" />
+    </g>
   );
 }
 
-// A tall arch on desktop, a wide one on phones. The CSS shows one of the two.
+// The silver teapot (berrad).
+function Teapot() {
+  return (
+    <g>
+      <path d="M34-6c26-2 28 26 2 32" fill="none" stroke="#AEB6C4" strokeWidth="7" strokeLinecap="round" />
+      <path d="M-30 14c-14-2-22-14-26-34l-8-4 14-2c6 14 14 20 24 20Z" fill="#C6CCD8" />
+      <path d="M-24-14H24c14 10 18 34 8 48H-32c-10-14-6-38 8-48Z" fill="#DDE2EA" />
+      <path d="M24-14c14 10 18 34 8 48H6C20 20 22 0 12-14Z" fill="#BCC3D0" />
+      <path d="M-24-14C-20-30-8-38 0-40c8 2 20 10 24 26Z" fill="#C6CCD8" />
+      <circle cy="-45" r="6" fill="#DDE2EA" />
+      <path d="M-34 14H34" stroke="#9AA3B5" strokeWidth="3" strokeDasharray="5 5" />
+      <path d="M-24 34h48l4 6h-56Z" fill="#9AA3B5" />
+    </g>
+  );
+}
+
+const W = 480;
+const H = 260;
+const HEAD = 120;
+
 export default function DishArt({ art }) {
+  const id = useId();
   const safeArt = drawings[art] ? art : 'tajine';
   return (
-    <>
-      <Arch className="dish dish--tall" width={220} height={272} head={101} scale={0.98} art={safeArt} />
-      <Arch className="dish dish--wide" width={326} height={236} head={117} scale={0.92} art={safeArt} />
-    </>
+    <svg className="dish" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+      <ZelligePattern id={`${id}-line`} scale={0.35} centerX={W / 2} strokeWidth={2.6} />
+      <clipPath id={`${id}-clip`}><path d={archWindow(W, H, HEAD, 11)} /></clipPath>
+
+      <path d={archWindow(W, H, HEAD, 1)} fill="var(--field)" stroke="var(--gold)" strokeWidth="1.5" />
+      <path d={archWindow(W, H, HEAD, 1)} fill={`url(#${id}-line)`} opacity="0.3" />
+
+      <g clipPath={`url(#${id}-clip)`}>
+        <rect width={W} height={H} fill={backgrounds[safeArt]} />
+        <path d={STAR} transform={`translate(${W / 2 - 116} 32) scale(2.9)`} fill="#FFFFFF" opacity="0.13" />
+        <rect y="206" width={W} height="54" fill="#8F4A2B" />
+        <rect y="206" width={W} height="6" fill="#B5653F" />
+      </g>
+
+      <g transform="translate(86 186)"><Teapot /></g>
+      <g transform="translate(398 188)"><TeaGlass /></g>
+      <g className="dish__food" transform={`translate(${W / 2} 146)`}>{drawings[safeArt]}</g>
+    </svg>
   );
 }

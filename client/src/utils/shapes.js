@@ -7,6 +7,10 @@ export const STAR =
 export const SMALL_STAR =
   'M58 40 52.73 45.27V52.73H45.27L40 58 34.73 52.73H27.27V45.27L22 40 27.27 34.73V27.27H34.73L40 22 45.27 27.27H52.73V34.73Z';
 
+// The tile that fills the space between 4 stars.
+export const CROSS =
+  'M80 40 68.28 51.72V68.28H51.72L40 80 51.72 91.72H68.28V108.28L80 120 91.72 108.28V91.72H108.28L120 80 108.28 68.28H91.72V51.72Z';
+
 // The curve of the arch, from bottom left to bottom right.
 function curve(x, y, w, h) {
   const px = (f) => (x + w * f).toFixed(1);

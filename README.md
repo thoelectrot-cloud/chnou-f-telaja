@@ -1,6 +1,6 @@
 # Chno f t-tlaja?
 
-Type the ingredients you have at home, get 2 quick Moroccan recipes. In Darija, French and Arabic, light and dark.
+Type, say or photograph the ingredients you have at home, get 2 quick Moroccan recipes. In Darija, French and Arabic, light and dark.
 
 **Stack:** React + Vite (client), Node + Express (server), Gemini API (recipes, free plan).
 
@@ -22,9 +22,11 @@ Open http://localhost:5173. Without an API key, the app always shows the same 2 
 3. Put the key after `GEMINI_API_KEY=`.
 4. Stop the app with Ctrl+C and run `npm run dev` again. The terminal must say `mode: AI recipes`.
 
+Not working? Open http://localhost:3001/api/status: `apiKey` must be `true`.
+
 Never put the key in the `client` folder or on GitHub. Anyone who has it can use up your free limit.
 
-The free plan has a limit per minute and per day. On the free plan, Google can use what you send to improve its products, so do not type private information.
+The free plan has a limit per minute and per day. On the free plan, Google can use what you send to improve its products, so do not send private information. Check that no person or document is visible in the photo.
 
 ## Structure
 
@@ -32,20 +34,21 @@ The free plan has a limit per minute and per day. On the free plan, Google can u
 client/                     what the user sees
   src/
     App.jsx                 the state: which screen, ingredients, errors
-    api/recipes.js          the only file that calls our server
+    api/                    the only files that call our server
+    hooks/useRecorder.js    records the microphone
     context/                theme and language, shared everywhere
     i18n/                   all the text: dz.js, fr.js, ar.js
     pages/                  Home, Loading, Results
-    components/             FridgeCard, RecipeCard, ChipGroup, Header...
+    components/             FridgeCard, IngredientsField, Shelf, TimeInput, RecipeCard...
     styles/                 tokens.css (colours), base, components, pages
-    utils/                  arch shapes, copy text, random pick
+    utils/                  arch shapes, photo and sound preparation, small helpers
 server/                     talks to the AI and hides the key
   src/
     index.js                starts the server
     app.js                  Express setup and error handler
     routes/                 which URL goes to which function
     controllers/            checks the request, sends the answer
-    services/ai.service.js  the prompt and the AI call
+    services/ai.service.js  the prompts and the AI calls
     data/                   sample recipes used without a key
 ```
 
@@ -65,11 +68,24 @@ server/                     talks to the AI and hides the key
 { "ingredients": "bayd, maticha", "time": 20, "meal": "3cha", "lang": "dz" }
 ```
 
-- `time`: 10, 20 or 30
-- `meal`: `ftor`, `ghda` or `3cha`
+- `time`: whole minutes, 5 to 180
+- `meal`: `ftor`, `ghda`, `kaskrot` or `3cha`
 - `lang`: `dz`, `fr` or `ar`
 
-Errors: `400 empty`, `400 invalid`, `422 notFood`, `500 server`.
+Errors: `400 empty`, `400 invalid`, `422 notFood`, `500 server`, and `502` with `badKey`, `badModel` or `limit` when Gemini refuses.
+
+`POST /api/ingredients` finds the food in a photo or a voice recording.
+
+```json
+{ "type": "image", "mimeType": "image/jpeg", "data": "<base64>", "lang": "dz" }
+```
+
+- For a voice: `"type": "audio"` and `"mimeType": "audio/wav"`
+- Answer: `{ "ingredients": ["bayd", "maticha"] }`
+
+Errors: `400 invalid`, `422 nothingFound`, `503 noKey` (photo and voice need an API key).
+
+The microphone only works on `localhost` or on an `https://` address.
 
 ## Before you put it online
 

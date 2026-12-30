@@ -15,7 +15,6 @@
   --selected-bg: #E9EDFB;
   --selected-text: #22399B;
   --zellige: #2E4BC6;
-  --zellige-page-opacity: 0.09;
   --zellige-arch-opacity: 0.2;
   --inverse: #2B1E16;
   --on-inverse: #FFFFFF;
@@ -24,10 +23,20 @@
   --fridge-light: #FBE8C2;
   --step-bg: #F8E2DB;
   --error-text: #A63C26;
+  --ok-text: #22664E;
+  --on-accent: #FFFFFF;
   --badge-bg: #FBE8C2;
   --shadow: rgba(43,30,22,0.12);
   --shadow-small: rgba(43,30,22,0.06);
   --shadow-primary: rgba(46,75,198,0.28);
+
+  /* Zellige tiles on the wall */
+  --tile-blue: #2E4BC6;
+  --tile-green: #2E7D62;
+  --tile-saffron: #E3A72F;
+  --tile-terracotta: #C8553D;
+  --tile-cream: #FFFBF4;
+  --tile-grout: #D3BE9F;
 }
 
 [data-theme='dark'] {
@@ -46,7 +55,6 @@
   --selected-bg: #26325F;
   --selected-text: #CBD5FF;
   --zellige: #F2C14E;
-  --zellige-page-opacity: 0.08;
   --zellige-arch-opacity: 0.16;
   --inverse: #F5EFE6;
   --on-inverse: #0F1424;
@@ -55,10 +63,19 @@
   --fridge-light: #F8E3B0;
   --step-bg: #46303A;
   --error-text: #F0A08B;
+  --ok-text: #8FD6B8;
+  --on-accent: #0F1424;
   --badge-bg: #3F3829;
   --shadow: rgba(0,0,0,0.4);
   --shadow-small: rgba(0,0,0,0.25);
   --shadow-primary: rgba(91,123,255,0.22);
+
+  --tile-blue: #3C55B8;
+  --tile-green: #2B6B5A;
+  --tile-saffron: #C99A35;
+  --tile-terracotta: #B25E48;
+  --tile-cream: #232C48;
+  --tile-grout: #141A2D;
 }
 
 :root {

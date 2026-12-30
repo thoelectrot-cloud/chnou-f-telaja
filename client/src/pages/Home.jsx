@@ -1,45 +1,17 @@
 import ChipGroup from '../components/ChipGroup.jsx';
-import FoodIcon from '../components/FoodIcon.jsx';
 import FridgeCard from '../components/FridgeCard.jsx';
-import Icon from '../components/Icon.jsx';
+import IngredientsField from '../components/IngredientsField.jsx';
 import Shelf from '../components/Shelf.jsx';
 import Star from '../components/Star.jsx';
+import TimeInput from '../components/TimeInput.jsx';
 import { useSettings } from '../context/SettingsContext.jsx';
+import { greetingNow } from '../utils/moment.js';
 
-function Welcome() {
+export default function Home({ ingredients, onIngredients, time, onTime, meal, onMeal, error, onError, onSubmit, onSurprise }) {
   const { t } = useSettings();
-  const [line1, line2, mark] = t.title;
-  return (
-    <div className="home__text">
-      <h1>{line1}<br />{line2}<em>{mark}</em></h1>
-      <p>{t.subtitle}</p>
-      <Shelf />
-    </div>
-  );
-}
-
-function EmptyFridge({ onAdd }) {
-  const { t } = useSettings();
-  return (
-    <div className="home__text">
-      <h1>{t.emptyTitle[0]}<br /><em>{t.emptyTitle[1]}</em></h1>
-      <p>{t.emptyText}</p>
-      <div className="home__quick">
-        {Object.entries(t.quickAdd).map(([icon, word]) => (
-          <button key={icon} type="button" className="quick-add" onClick={() => onAdd(word)}>
-            <FoodIcon name={icon} />+ {word}
-          </button>
-        ))}
-      </div>
-      <Shelf empty />
-    </div>
-  );
-}
-
-export default function Home({ ingredients, onIngredients, time, onTime, meal, onMeal, error, onSubmit, onSurprise }) {
-  const { t } = useSettings();
-  const times = [10, 20, 30].map((n) => ({ value: n, label: t.minutes(n) }));
   const meals = Object.entries(t.meals).map(([value, label]) => ({ value, label }));
+  const empty = error === 'empty';
+  const [line1, line2, mark] = t.title;
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -48,30 +20,30 @@ export default function Home({ ingredients, onIngredients, time, onTime, meal, o
 
   return (
     <main className="home">
-      {error === 'empty' ? <EmptyFridge onAdd={onIngredients} /> : <Welcome />}
+      <div className="home__text">
+        {empty ? (
+          <h1>{t.emptyTitle[0]}<br /><em>{t.emptyTitle[1]}</em></h1>
+        ) : (
+          <>
+            <p className="home__greeting"><Star size={20} />{t.greetings[greetingNow()]}</p>
+            <h1>{line1}<br />{line2}<em>{mark}</em></h1>
+          </>
+        )}
+        <p className="home__subtitle">{empty ? t.emptyText : t.subtitle}</p>
+      </div>
+
+      <Shelf ingredients={ingredients} onChange={onIngredients} />
 
       <FridgeCard label={t.inputLabel} htmlFor="ingredients" onSubmit={handleSubmit}>
-        <div className="field">
-          <textarea
-            id="ingredients"
-            value={ingredients}
-            maxLength={300}
-            placeholder={t.placeholder}
-            aria-invalid={error !== null}
-            aria-describedby="ingredients-error"
-            onChange={(event) => onIngredients(event.target.value)}
-          />
-          <div id="ingredients-error" role="alert">
-            {error && <p className="field__error"><Icon name="warning" />{t.errors[error]}</p>}
-          </div>
-        </div>
-
-        <ChipGroup question={t.timeQuestion} options={times} value={time} onChange={onTime} />
+        <IngredientsField value={ingredients} onChange={onIngredients} error={error} onError={onError} />
+        <TimeInput value={time} onChange={onTime} />
         <ChipGroup question={t.mealQuestion} options={meals} value={meal} onChange={onMeal} />
 
         <div className="fridge__actions">
           <button type="submit" className="button button--primary">{t.submit}</button>
-          <button type="button" className="button button--text" onClick={onSurprise}><Star />{t.surprise}</button>
+          <button type="button" className="button button--text" aria-label={t.surprise} onClick={onSurprise}>
+            <Star /><span>{t.surprise}</span>
+          </button>
         </div>
       </FridgeCard>
     </main>

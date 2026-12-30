@@ -26,7 +26,7 @@ export default function FridgeCard({ label, htmlFor, children, ...formProps }) {
   return (
     <form className="fridge" noValidate {...formProps}>
       <Top className="fridge__top fridge__top--desktop" width={520} height={176} scale={0.65} />
-      <Top className="fridge__top fridge__top--mobile" width={358} height={136} scale={0.55} />
+      <Top className="fridge__top fridge__top--mobile" width={358} height={114} scale={0.5} />
       <label className="fridge__label" htmlFor={htmlFor}><span>{label}</span></label>
       <div className="fridge__body">{children}</div>
       <span className="fridge__handle" aria-hidden="true" />

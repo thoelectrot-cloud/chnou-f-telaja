@@ -1,23 +1,29 @@
-:root { --page-side: clamp(16px, 5.5vw, 80px); }
+:root {
+  --page-side: clamp(16px, 5.5vw, 80px);
+  --wall-height: 164px;
+}
 
 /* ---------- Home ---------- */
 .home {
   position: relative;
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
-  align-items: center;
-  gap: 40px 72px;
-  padding: 8px var(--page-side) 56px;
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 36vw, 520px);
+  grid-template-areas: 'text fridge' 'shelf fridge';
+  align-content: center;
+  gap: 40px clamp(40px, 6vw, 88px);
+  padding: 0 var(--page-side) 48px;
 }
-.home__text { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 24px; }
+.home__text { grid-area: text; align-self: end; display: flex; flex-direction: column; gap: 20px; }
+.home .fridge { grid-area: fridge; }
+.home .shelf { grid-area: shelf; min-width: 0; margin-bottom: 150px; }
+.home__greeting { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
 .home__text h1 {
-  font-size: clamp(64px, 8.4vw, 120px);
+  font-size: clamp(64px, 8vw, 116px);
   line-height: var(--title-line);
   letter-spacing: var(--title-spacing);
 }
-.home__text p { max-width: 24em; font-size: 21px; color: var(--muted); }
-.home__quick { display: flex; flex-wrap: wrap; gap: 10px; }
+.home__subtitle { max-width: 24em; font-size: 21px; color: var(--muted); }
 
 /* ---------- Loading ---------- */
 .loading {
@@ -27,54 +33,126 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 26px;
-  padding: 16px 16px 48px;
+  gap: 24px;
+  padding: 0 16px calc(var(--wall-height) + 20px);
   text-align: center;
 }
-.open-fridge { position: relative; width: min(336px, 78vw); filter: drop-shadow(0 24px 40px var(--shadow)); }
-.open-fridge > svg { display: block; width: 100%; overflow: visible; }
-.open-fridge__spinner {
-  position: absolute;
-  top: 25%;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 136px;
-  height: 136px;
-  border-radius: 50%;
-  background: var(--card);
-  transform: translateX(-50%);
-}
-.loading__text { position: relative; }
-.loading__text h1 { font-size: clamp(32px, 3.4vw, 48px); line-height: 1.2; letter-spacing: var(--heading-spacing); }
-.loading__text p { margin-top: 8px; font-size: 19px; color: var(--muted); }
-.loading .button { position: relative; }
-
-/* ---------- Results ---------- */
-.results { position: relative; padding: 12px var(--page-side) 64px; }
-.results__head {
+.loading__line {
   position: relative;
   z-index: 1;
+  min-height: 1.2em;
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.2;
+  letter-spacing: var(--heading-spacing);
+  animation: line 0.5s ease backwards;
+}
+@keyframes line { from { opacity: 0; transform: translateY(14px); } }
+
+.open-fridge { position: relative; width: min(310px, 72vw); perspective: 1100px; }
+.open-fridge > svg:first-child { display: block; width: 100%; filter: drop-shadow(0 24px 40px var(--shadow)); }
+.open-fridge__food {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 17.7%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.open-fridge__food .food { animation: drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.8s backwards; }
+.open-fridge__food .food:nth-child(2) { animation-delay: 0.92s; }
+.open-fridge__food .food:nth-child(3) { animation-delay: 1.04s; }
+.open-fridge__food .food:nth-child(4) { animation-delay: 1.16s; }
+@keyframes drop { from { opacity: 0; transform: translateY(-46px) scale(0.7); } }
+
+.open-fridge__spinner {
+  position: absolute;
+  top: 24%;
+  left: calc(50% - 64px);
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: var(--card);
+}
+/* The door turns around its left side (right side in Arabic). */
+.open-fridge__door {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transform-origin: left center;
+  transform: rotateY(-112deg);
+  animation: open-door 1s cubic-bezier(0.6, 0, 0.2, 1) 0.25s backwards;
+}
+@keyframes open-door { from { transform: none; } }
+[dir='rtl'] .open-fridge__door { transform-origin: right center; transform: rotateY(112deg); }
+[dir='rtl'] .open-fridge__handle { x: 30px; }
+
+/* ---------- Results ---------- */
+.results { position: relative; padding: 4px var(--page-side) 64px; }
+.results__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 .results__head h1 { font-size: clamp(38px, 4vw, 56px); line-height: 1.15; letter-spacing: var(--heading-spacing); }
+.results__sample {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: var(--badge-bg);
+  font-weight: 800;
+}
+.results__sample svg { flex: none; }
 .results__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.results__tabs { display: none; }
+
+@media (max-width: 1100px) {
+  .home {
+    grid-template-columns: minmax(0, 520px);
+    grid-template-areas: 'text' 'shelf' 'fridge';
+    justify-content: center;
+    align-content: start;
+    gap: 28px;
+  }
+  .home .shelf { margin-bottom: 0; }
+}
 
 @media (max-width: 960px) {
-  .home { grid-template-columns: minmax(0, 520px); justify-content: center; align-content: start; }
   .results__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 
 @media (max-width: 640px) {
-  .home { gap: 28px; padding: 28px 16px 32px; }
-  .home__text { gap: 16px; }
-  .home__text h1 { font-size: 68px; }
-  .home__text p { font-size: 18px; }
-  .home .shelf:not(.shelf--empty) { display: none; }
-  .results { padding: 28px 16px 32px; }
+  :root { --wall-height: 124px; }
+  .home { gap: 14px; padding: 20px 16px 40px; }
+  .home__text { gap: 10px; }
+  .home__text h1 { font-size: 58px; }
+  .home__greeting { font-size: 17px; }
+  .home__subtitle { font-size: 17px; line-height: 1.4; }
+
+  .results { padding: 24px 16px 40px; }
+  .results__head { margin-bottom: 18px; }
+  /* One recipe at a time, with tabs that stay on top. */
+  .results__tabs {
+    position: sticky;
+    z-index: 2;
+    top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding: 4px;
+    border-radius: 28px;
+    background: var(--card);
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+  .results__tabs button { min-height: 52px; padding: 6px 10px; border-radius: 24px; font-size: 15px; line-height: 1.2; font-weight: 800; }
+  .results__tabs button[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); }
 }

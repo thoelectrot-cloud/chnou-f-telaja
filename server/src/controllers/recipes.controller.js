@@ -2,10 +2,11 @@
 import { generateRecipes } from '../services/ai.service.js';
 import { getSampleRecipes } from '../data/sampleRecipes.js';
 
-const TIMES = [10, 20, 30];
-const MEALS = ['ftor', 'ghda', '3cha'];
+const MEALS = ['ftor', 'ghda', 'kaskrot', '3cha'];
 const LANGS = ['dz', 'fr', 'ar'];
 const MAX_LENGTH = 300;
+const MIN_TIME = 5;
+const MAX_TIME = 180;
 
 export async function createRecipes(req, res) {
   const { ingredients, time, meal, lang } = req.body ?? {};
@@ -14,7 +15,8 @@ export async function createRecipes(req, res) {
   if (typeof ingredients !== 'string' || !ingredients.trim()) {
     return res.status(400).json({ error: 'empty' });
   }
-  if (ingredients.length > MAX_LENGTH || !TIMES.includes(time) || !MEALS.includes(meal) || !LANGS.includes(lang)) {
+  const goodTime = Number.isInteger(time) && time >= MIN_TIME && time <= MAX_TIME;
+  if (ingredients.length > MAX_LENGTH || !goodTime || !MEALS.includes(meal) || !LANGS.includes(lang)) {
     return res.status(400).json({ error: 'invalid' });
   }
 

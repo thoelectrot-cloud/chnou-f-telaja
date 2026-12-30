@@ -1,15 +1,6 @@
-// Asks our Express server for 2 recipes.
-const KNOWN_ERRORS = ['empty', 'notFood'];
+import { post } from './client.js';
 
-export async function fetchRecipes(body, signal) {
-  const res = await fetch('/api/recipes', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal,
-  });
-
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(KNOWN_ERRORS.includes(data.error) ? data.error : 'server');
-  return data.recipes;
+// { ingredients, time, meal, lang } -> { recipes: [recipe, recipe], sample: true if there is no API key }
+export function fetchRecipes(body, signal) {
+  return post('/api/recipes', body, signal);
 }
