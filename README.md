@@ -1,3 +1,5 @@
+<img src="assets/logo-full.svg" alt="t-tlaja" width="180" />
+
 # Chno f t-tlaja?
 
 Type, photograph or say what is in your fridge, and get 2 quick Moroccan recipes.
