@@ -13,6 +13,7 @@ const port = process.env.PORT || 3000;
 dotenv.config({ path: [file('server/.env'), file('.env')], override: true, quiet: true });
 
 const app = express();
+app.set('trust proxy', 1); // online, the host stands between us and the visitor
 
 // 1. The page. Only these folders are public, so nobody can open .env or the server code.
 app.get('/', (req, res) => res.sendFile(file('index.html')));

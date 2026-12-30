@@ -1,6 +1,10 @@
-// The only file that talks to the AI (Groq).
-// The key comes from .env. It never goes to the browser.
-import { FOODS, findFood } from '../js/foods.js';
+// The only file that talks to the AI (Groq). It runs in 2 places:
+// - on our server, with the key from .env
+// - in the browser on GitHub Pages, where there is no server, with the key that the user pasted
+import { FOODS, findFood } from './foods.js';
+
+let readKey = () => '';
+export const useKey = (getKey) => (readKey = getKey); // server/routes.js or js/api.js tells us where the key is
 
 const API = 'https://api.groq.com/openai/v1';
 
@@ -26,7 +30,7 @@ function problem(code, status, details) {
 }
 
 async function send(path, options) {
-  const key = process.env.GROQ_API_KEY?.trim();
+  const key = readKey()?.trim();
   if (!key) throw problem('noKey', 503);
 
   const response = await fetch(API + path, {

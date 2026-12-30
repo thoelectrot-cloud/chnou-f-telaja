@@ -29,7 +29,8 @@ index.html          every screen, and the Tailwind theme
 css/style.css       colours, animations, what Tailwind cannot do
 js/                 runs in the browser
   app.js            buttons, form, changing screens
-  api.js            calls our server
+  api.js            calls our server, or Groq directly on GitHub Pages
+  groq.js           everything about the AI: models, prompts
   recipes.js        draws the recipe cards
   media.js          photo and microphone
   foods.js          the food list: every food in 3 languages
@@ -39,7 +40,6 @@ js/                 runs in the browser
 server/             runs in Node
   index.js          starts Express, gives the page, handles errors
   routes.js         the 3 URLs, checks the data
-  groq.js           everything about the AI: models, prompts, key
 assets/             drawings
 ```
 
@@ -48,14 +48,14 @@ assets/             drawings
 1. `js/app.js`: the user clicks "3tini l-wasfa!", `search()` runs.
 2. `js/api.js` sends `POST /api/recipes` to our server.
 3. `server/routes.js` checks the data.
-4. `server/groq.js` adds the secret key and asks Groq.
+4. `js/groq.js` adds the secret key and asks Groq.
 5. The recipes come back as JSON, and `js/recipes.js` draws the cards.
 
 ## How the scan works
 
 1. `js/media.js` cuts a big photo in 2 halves, so small things are easier to see.
 2. The AI looks at the photo and answers with simple names from our list, like `egg` or `green_pepper`.
-3. `server/groq.js` finds each name in `js/foods.js`, which has the right word in Darija, French and Arabic.
+3. `js/groq.js` finds each name in `js/foods.js`, which has the right word in Darija, French and Arabic.
 4. Foods the AI is sure about go in the field, with a × to remove them. The others are shown with a +.
 
 **A word is wrong or missing?** Change `js/foods.js`. A new food is one line:
@@ -64,7 +64,7 @@ assets/             drawings
 truffle: { dz: 'terfas', fr: 'truffes', ar: 'ترفاس' },
 ```
 
-For better recipes in Darija, change the words and sentences in `DARIJA`, in `server/groq.js`.
+For better recipes in Darija, change the words and sentences in `DARIJA`, in `js/groq.js`.
 
 ## API
 
@@ -86,7 +86,22 @@ For better recipes in Darija, change the words and sentences in `DARIJA`, in `se
 - **"Wselti l-limit d Groq":** wait one minute and try again.
 - **Anything else:** read the terminal. The line starts with `Groq problem:`.
 
+## Put it online (GitHub Pages)
+
+Repo **Settings > Pages**: source "Deploy from a branch", branch `main`, folder `/ (root)`, Save.
+The site: https://thoelectrot-cloud.github.io/chnou-f-telaja/
+
+GitHub Pages has no server, so each person clicks the key button and pastes their own free Groq key.
+The key stays in their browser. Never write a key in the code.
+
+## Put it online with the server (Render)
+
+1. Push to GitHub.
+2. On https://dashboard.render.com: **New > Web Service**, and choose this repo.
+3. Language `Node`, branch `main`, build command `npm install`, start command `npm start`, instance type `Free`.
+4. Add an environment variable: `GROQ_API_KEY` with your key.
+5. Deploy. After that, each push to `main` updates the site.
+
 ## Before a public launch
 
 Tailwind says its browser version is for development, so build the CSS file first.
-Behind a host's proxy, set Express `trust proxy` so the limit counts each visitor.

@@ -1,7 +1,9 @@
 // The 3 URLs of our API. Each one checks the data, asks Groq, and answers in JSON.
 import express, { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { LANGUAGE, MEAL, getRecipes, readPhoto, readVoice } from './groq.js';
+import { LANGUAGE, MEAL, getRecipes, readPhoto, readVoice, useKey } from '../js/groq.js';
+
+useKey(() => process.env.GROQ_API_KEY);
 
 const router = Router();
 

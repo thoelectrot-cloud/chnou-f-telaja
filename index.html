@@ -88,6 +88,9 @@
         <svg class="icon size-6 only-light"><use href="assets/icons.svg#sun"></use></svg>
         <svg class="icon size-6 only-dark"><use href="assets/icons.svg#moon"></use></svg>
       </button>
+      <button type="button" id="open-key" hidden class="grid size-13 cursor-pointer place-items-center rounded-full bg-card shadow-sm max-sm:size-12" aria-label="Groq API key">
+        <svg class="icon size-6"><use href="assets/icons.svg#key"></use></svg>
+      </button>
     </header>
 
     <!-- ============ 1. HOME ============ -->
@@ -277,5 +280,16 @@
       </article>
     </template>
 
+    <!-- ============ GROQ KEY WINDOW (only on GitHub Pages) ============ -->
+    <dialog id="key-window" class="m-auto w-[min(92vw,440px)] rounded-[32px] bg-card p-7 text-ink backdrop:bg-black/50">
+      <form id="key-form" method="dialog" class="flex flex-col gap-4">
+        <h2 class="text-2xl font-black" data-text="keyTitle"></h2>
+        <p class="text-soft" data-text="keyText"></p>
+        <a href="https://console.groq.com/keys" target="_blank" rel="noopener" class="font-extrabold text-pick-ink underline underline-offset-4" data-text="keyLink"></a>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="gsk_..." dir="ltr" aria-label="Groq API key" class="h-13 rounded-full border-2 border-line bg-field px-5 placeholder:text-hint" />
+        <button type="submit" class="btn-primary" data-text="keySave"></button>
+        <button type="button" id="key-skip" class="btn min-h-11" data-text="keySkip"></button>
+      </form>
+    </dialog>
   </body>
 </html>

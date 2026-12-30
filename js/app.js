@@ -1,5 +1,5 @@
 // The heart of the app: the state, and what every button does.
-import { getRecipes, readPhoto, readVoice } from './api.js';
+import { NO_SERVER, getKey, getRecipes, readPhoto, readVoice, saveKey } from './api.js';
 import { FOODS, translate } from './foods.js';
 import { cutPhoto, record } from './media.js';
 import { showRecipes } from './recipes.js';
@@ -141,6 +141,7 @@ function toggle(word) {
 
 async function search() {
   if (!field.value.trim()) return setError('empty');
+  if (NO_SERVER && !getKey() && !keySkipped) return askKey(search);
 
   setError(null);
   show('loading');
@@ -154,7 +155,7 @@ async function search() {
     const [recipes] = await Promise.all([
       getRecipes(question, request.signal).catch((error) => {
         if (error.message !== 'noKey') throw error;
-        sample = true; // no key in .env yet: show the example recipes
+        sample = true; // no key yet: show the example recipes
         return SAMPLES[state.lang];
       }),
       wait(1800), // the door needs a moment to open
@@ -192,6 +193,7 @@ function showProblem(error) {
   const known = error.message in t().errors;
   if (!known) console.error(error);
   setError(known ? error.message : 'server');
+  if (NO_SERVER && ['noKey', 'badKey'].includes(error.message)) askKey();
 }
 
 function goHome() {
@@ -277,6 +279,29 @@ $('#camera-file').addEventListener('change', usePhoto);
 $('#photo-file').addEventListener('change', usePhoto);
 $('#mic').addEventListener('click', startMic);
 $('#stop').addEventListener('click', () => stopRecording());
+
+// ---------- Groq key window (only on GitHub Pages) ----------
+
+let afterKey = null; // what to do after the window closes
+let keySkipped = false; // the user wants to see the sample recipes
+
+function askKey(next = null) {
+  afterKey = next;
+  $('#key').value = getKey();
+  $('#key-window').showModal();
+}
+
+$('#open-key').hidden = !NO_SERVER;
+$('#open-key').addEventListener('click', () => askKey());
+$('#key-form').addEventListener('submit', () => {
+  saveKey($('#key').value);
+  if (getKey()) afterKey?.();
+});
+$('#key-skip').addEventListener('click', () => {
+  keySkipped = true;
+  $('#key-window').close();
+  afterKey?.();
+});
 
 // ---------- The other buttons ----------
 
