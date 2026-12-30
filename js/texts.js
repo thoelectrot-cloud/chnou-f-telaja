@@ -48,7 +48,7 @@ export const TEXTS = {
 
     resultsTitle: 'Ha jouj wasfat dyalek!',
     editIngredients: 'Beddel l-ma9adir',
-    sampleNote: 'Hado ghir wasfat d l-mital. Zid l-key d Groq bach tjik wasfat dyal bessa7',
+    sampleNote: 'Hado ghir wasfat d l-mital. Zid l-key d Groq f .env bach tjik wasfat dyal bessa7',
     ingredients: 'L-ma9adir',
     steps: 'T-tari9a',
     done: 'Bssa7a w ra7a!',
@@ -56,22 +56,17 @@ export const TEXTS = {
     copied: 'Tnsekhat!',
     copyFailed: 'Ma tnsekhatch',
 
-    keyTitle: 'L-key d Groq',
-    keyText: 'Khass key majjani bach l-AI tkhdem. Kayb9a ghir f had l-browser.',
-    keyLink: 'Jib key majjani',
-    keySave: 'Sjjel',
-    keySkip: 'Jereb bla key',
-
     errors: {
       empty: 'Kteb 3la l-a9all 7aja w7da',
       notFood: 'Ma l9itch makla hna. Kteb chi 7aja kattakel',
       nothingFound: 'Ma l9it 7tta makla. 3awed jereb',
       badPhoto: 'Had tswira ma t7ellatch. Jereb wa7da khra',
       noMic: 'Ma 9dertch nsme3ek. 3ti l-mic l-idn',
-      noKey: 'Khass l-key d Groq bach tkhdem had l-7aja',
-      badKey: 'Groq ma 9bletch l-key. 3awed dekhlha',
+      noKey: 'Khass l-key d Groq f .env bach tkhdem had l-7aja',
+      badKey: 'Groq ma 9bletch l-key. Chouf .env',
       limit: 'Wselti l-limit d Groq. Tsenna chwiya w 3awed',
       server: 'W9e3 chi mochkil. 3awed jereb',
+      noServer: 'S-server ma khdamch. Dir npm run dev w 7ell localhost:3000',
     },
   },
 
@@ -122,7 +117,7 @@ export const TEXTS = {
 
     resultsTitle: 'Voilà tes 2 recettes !',
     editIngredients: 'Changer les ingrédients',
-    sampleNote: "Ce sont des recettes d'exemple. Ajoute ta clé Groq pour avoir de vraies recettes",
+    sampleNote: "Ce sont des recettes d'exemple. Ajoute la clé Groq dans .env pour avoir de vraies recettes",
     ingredients: 'Ingrédients',
     steps: 'Préparation',
     done: 'Bssa7a ! Bon appétit !',
@@ -130,22 +125,17 @@ export const TEXTS = {
     copied: 'Copié !',
     copyFailed: 'Copie impossible',
 
-    keyTitle: 'Clé Groq',
-    keyText: "Il faut une clé gratuite pour l'IA. Elle reste seulement dans ce navigateur.",
-    keyLink: 'Obtenir une clé gratuite',
-    keySave: 'Enregistrer',
-    keySkip: 'Essayer sans clé',
-
     errors: {
       empty: 'Écris au moins un ingrédient',
       notFood: "Je n'ai pas trouvé d'aliment. Écris quelque chose qui se mange",
       nothingFound: 'Je n’ai trouvé aucun aliment. Réessaie',
       badPhoto: 'Impossible d’ouvrir cette photo. Essaie une autre',
       noMic: 'Je ne t’entends pas. Autorise le micro',
-      noKey: 'Il faut une clé Groq pour cette fonction',
-      badKey: 'Groq refuse la clé. Entre-la de nouveau',
+      noKey: 'Il faut une clé Groq dans .env pour cette fonction',
+      badKey: 'Groq refuse la clé. Vérifie le fichier .env',
       limit: 'Limite Groq atteinte. Attends un peu et réessaie',
       server: 'Il y a eu un problème. Réessaie',
+      noServer: 'Le serveur ne répond pas. Lance npm run dev et ouvre localhost:3000',
     },
   },
 
@@ -196,7 +186,7 @@ export const TEXTS = {
 
     resultsTitle: 'إليك وصفتان!',
     editIngredients: 'تغيير المكونات',
-    sampleNote: 'هذه وصفات تجريبية فقط. أضف مفتاح Groq لتحصل على وصفات حقيقية',
+    sampleNote: 'هذه وصفات تجريبية فقط. أضف مفتاح Groq في ملف ‎.env لتحصل على وصفات حقيقية',
     ingredients: 'المكونات',
     steps: 'الطريقة',
     done: 'بالصحة والراحة!',
@@ -204,22 +194,17 @@ export const TEXTS = {
     copied: 'تم النسخ',
     copyFailed: 'تعذّر النسخ',
 
-    keyTitle: 'مفتاح Groq',
-    keyText: 'تحتاج إلى مفتاح مجاني ليعمل الذكاء الاصطناعي. يبقى في هذا المتصفح فقط.',
-    keyLink: 'احصل على مفتاح مجاني',
-    keySave: 'حفظ',
-    keySkip: 'جرّب بدون مفتاح',
-
     errors: {
       empty: 'اكتب مكونًا واحدًا على الأقل',
       notFood: 'لم أجد أي طعام هنا. اكتب شيئًا يؤكل',
       nothingFound: 'لم أجد أي طعام. حاول مرة أخرى',
       badPhoto: 'تعذّر فتح هذه الصورة. جرّب صورة أخرى',
       noMic: 'لا أسمعك. اسمح باستخدام الميكروفون',
-      noKey: 'تحتاج هذه الميزة إلى مفتاح Groq',
-      badKey: 'رفض Groq المفتاح. أدخله من جديد',
+      noKey: 'تحتاج هذه الميزة إلى مفتاح Groq في ملف ‎.env',
+      badKey: 'رفض Groq المفتاح. تحقق من ملف ‎.env',
       limit: 'وصلت إلى حد Groq. انتظر قليلًا ثم حاول',
       server: 'حدث خطأ ما. حاول مرة أخرى',
+      noServer: 'الخادم لا يعمل. شغّل npm run dev ثم افتح localhost:3000',
     },
   },
 };

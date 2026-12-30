@@ -1,5 +1,5 @@
 // The heart of the app: the state, and what every button does.
-import { getKey, getRecipes, readPhoto, readVoice, saveKey } from './groq.js';
+import { getRecipes, readPhoto, readVoice } from './api.js';
 import { record, shrinkPhoto } from './media.js';
 import { showRecipes } from './recipes.js';
 import { SAMPLES } from './samples.js';
@@ -22,7 +22,6 @@ const state = {
   error: null, // a name from TEXTS.errors, or null
   results: null, // { recipes, sample }
   request: null, // lets us cancel the search
-  useSamples: false, // the user chose to try without a key
 };
 const t = () => TEXTS[state.lang];
 
@@ -115,7 +114,6 @@ function setIngredients(text) {
 
 async function search() {
   if (!field.value.trim()) return setError('empty');
-  if (!getKey() && !state.useSamples) return askKey(search);
 
   setError(null);
   show('loading');
@@ -124,10 +122,14 @@ async function search() {
   state.request = request;
 
   try {
-    const sample = !getKey();
     const question = { ingredients: field.value, time: minutes(), meal: state.meal, lang: state.lang };
+    let sample = false;
     const [recipes] = await Promise.all([
-      sample ? SAMPLES[state.lang] : getRecipes(question, request.signal),
+      getRecipes(question, request.signal).catch((error) => {
+        if (error.message !== 'noKey') throw error;
+        sample = true; // no key in .env yet: show the example recipes
+        return SAMPLES[state.lang];
+      }),
       wait(1800), // the door needs a moment to open
     ]);
     if (request.signal.aborted) return;
@@ -163,7 +165,6 @@ function showProblem(error) {
   const known = error.message in t().errors;
   if (!known) console.error(error);
   setError(known ? error.message : 'server');
-  if (error.message === 'badKey' || error.message === 'noKey') askKey();
 }
 
 function goHome() {
@@ -228,7 +229,6 @@ async function usePhoto(event) {
 let stopRecording = () => {};
 
 async function startMic() {
-  if (!getKey()) return showProblem(new Error('noKey'));
   setError(null);
   try {
     stopRecording = await record({
@@ -244,38 +244,12 @@ async function startMic() {
   }
 }
 
-function pickFile(input) {
-  if (!getKey()) return showProblem(new Error('noKey'));
-  $(input).click();
-}
-
-$('#camera').addEventListener('click', () => pickFile('#camera-file'));
-$('#photo').addEventListener('click', () => pickFile('#photo-file'));
+$('#camera').addEventListener('click', () => $('#camera-file').click());
+$('#photo').addEventListener('click', () => $('#photo-file').click());
 $('#camera-file').addEventListener('change', usePhoto);
 $('#photo-file').addEventListener('change', usePhoto);
 $('#mic').addEventListener('click', startMic);
 $('#stop').addEventListener('click', () => stopRecording());
-
-// ---------- Groq key window ----------
-
-let afterKey = null; // what to do after the window closes
-
-function askKey(next = null) {
-  afterKey = next;
-  $('#key').value = getKey();
-  $('#key-window').showModal();
-}
-
-$('#open-key').addEventListener('click', () => askKey());
-$('#key-form').addEventListener('submit', () => {
-  saveKey($('#key').value);
-  if (getKey()) afterKey?.();
-});
-$('#key-skip').addEventListener('click', () => {
-  state.useSamples = true;
-  $('#key-window').close();
-  afterKey?.();
-});
 
 // ---------- The other buttons ----------
 
