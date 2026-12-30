@@ -1,0 +1,194 @@
+/* Colours and the few things that Tailwind classes can't do well (animations, zellige wall). */
+
+:root {
+  color-scheme: light;
+  --page: #f7f1e8;
+  --card: #ffffff;
+  --field: #fbf8f3;
+  --ink: #2b1e16;
+  --soft: #5e4c41;      /* softer text */
+  --hint: #75645a;      /* placeholder */
+  --line: #e8dccb;
+  --primary: #2e4bc6;   /* Majorelle blue */
+  --on-primary: #ffffff;
+  --accent: #c8553d;    /* terracotta */
+  --on-accent: #ffffff;
+  --gold: #e3a72f;      /* saffron */
+  --sand: #fbe8c2;
+  --pick: #e9edfb;      /* selected chip */
+  --pick-ink: #22399b;
+  --step: #f8e2db;
+  --error: #a63c26;
+  --ok: #22664e;
+  --zellige: #2e4bc6;
+  --lines: 0.2;         /* strength of the thin zellige lines */
+  --light: #fbe8c2;     /* light inside the fridge */
+  --shelf: #2b1e16;
+  --shadow: rgb(43 30 22 / 0.12);
+  --wall: url('../assets/zellige-light.svg');
+  --wall-height: 164px;
+
+  --font: 'Nunito', 'Cairo', sans-serif;
+  --tight: -0.03em;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0f1424;
+  --card: #1a2136;
+  --field: #131a2d;
+  --ink: #f5efe6;
+  --soft: #b9bfd0;
+  --hint: #9aa3bb;
+  --line: #343e5e;
+  --primary: #5b7bff;
+  --on-primary: #0f1424;
+  --accent: #e07a5f;
+  --on-accent: #0f1424;
+  --gold: #f2c14e;
+  --sand: #3f3829;
+  --pick: #26325f;
+  --pick-ink: #cbd5ff;
+  --step: #46303a;
+  --error: #f0a08b;
+  --ok: #8fd6b8;
+  --zellige: #f2c14e;
+  --lines: 0.16;
+  --light: #f8e3b0;
+  --shelf: #0f1424;
+  --shadow: rgb(0 0 0 / 0.4);
+  --wall: url('../assets/zellige-dark.svg');
+}
+
+/* Arabic letters must stay joined, so no negative spacing. */
+[dir='rtl'] {
+  --font: 'Cairo', 'Nunito', sans-serif;
+  --tight: 0;
+}
+
+/* ---------- Basics ---------- */
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.size-6 { width: 24px; height: 24px; }
+.side { padding-inline: clamp(16px, 5.5vw, 80px); }
+
+[data-theme='light'] .only-dark, [data-theme='dark'] .only-light { display: none; }
+
+/* "Take a photo" only makes sense on a phone or tablet. */
+.touch-only { display: none; }
+@media (pointer: coarse) { .touch-only { display: inline-flex; } }
+
+.lang { height: 44px; padding-inline: 18px; border-radius: 99px; font-family: 'Nunito', 'Cairo', sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; }
+.lang[aria-pressed='true'] { background: var(--ink); color: var(--page); }
+
+/* The coloured zellige at the bottom of the page */
+body::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: var(--wall-height);
+  background: var(--wall) 0 0 repeat-x;
+}
+
+/* ---------- Home ---------- */
+.home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 36vw, 520px);
+  grid-template-areas: 'text fridge' 'shelf fridge';
+  gap: 40px clamp(40px, 6vw, 88px);
+}
+.big-title { font-size: clamp(64px, 8vw, 116px); line-height: 0.94; letter-spacing: -0.045em; }
+[dir='rtl'] .big-title { line-height: 1.2; letter-spacing: 0; }
+.fridge { filter: drop-shadow(0 24px 40px var(--shadow)); }
+
+/* The wooden shelf. app.js fills it with food buttons. */
+.shelf { position: relative; display: flex; align-items: flex-end; justify-content: space-between; }
+.shelf::before { content: ''; position: absolute; bottom: 34px; left: -8px; right: -8px; height: 10px; border-radius: 5px; background: #8f4a2b; }
+.shelf button { position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.shelf img { max-width: none; margin-bottom: 10px; zoom: 0.86; transition: transform 0.2s, opacity 0.2s; }
+.shelf button:hover img { transform: translateY(-8px) rotate(-3deg); }
+.shelf span { height: 34px; padding-top: 6px; font-size: 14px; line-height: 1.2; font-weight: 800; white-space: nowrap; }
+.shelf .icon { position: absolute; top: calc(50% - 34px); left: calc(50% - 15px); width: 30px; height: 30px; padding: 7px; border-radius: 50%; background: var(--primary); color: var(--on-primary); stroke-width: 3; scale: 0; transition: scale 0.2s; }
+.shelf button[aria-pressed='true'] img { opacity: 0.35; }
+.shelf button[aria-pressed='true'] .icon { scale: 1; }
+@media (max-width: 1340px) { .shelf img { zoom: 0.77; } }
+@media (max-width: 1220px) { .shelf img { zoom: 0.64; } }
+
+/* Photo and voice */
+.beam { position: absolute; inset-block: 0; left: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--gold)); opacity: 0.75; animation: beam 1.6s ease-in-out infinite alternate; }
+.waves { display: flex; gap: 4px; height: 36px; }
+.waves i { width: 5px; border-radius: 9px; background: var(--accent); animation: wave 0.9s ease-in-out infinite alternate; }
+.waves i:nth-child(2n) { animation-delay: -0.5s; }
+.waves i:nth-child(3n) { animation-delay: -0.25s; }
+@keyframes beam { from { transform: translateX(-60%); } to { transform: translateX(300%); } }
+@keyframes wave { from { transform: scaleY(0.2); } }
+
+/* ---------- Loading: the door opens, the light comes on ---------- */
+#loading { display: flex; }
+.open-fridge { position: relative; width: min(310px, 72vw); perspective: 1100px; }
+.open-fridge > svg:first-child { filter: drop-shadow(0 24px 40px var(--shadow)); }
+.open-fridge-food { position: absolute; inset-inline: 9%; bottom: 17.7%; display: flex; align-items: flex-end; justify-content: space-between; }
+.open-fridge-food img { width: auto; max-width: none; zoom: 0.58; animation: drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.8s backwards; }
+.open-fridge-food img:nth-child(2) { animation-delay: 0.92s; }
+.open-fridge-food img:nth-child(3) { animation-delay: 1.04s; }
+.open-fridge-food img:nth-child(4) { animation-delay: 1.16s; }
+.open-fridge-door { position: absolute; inset: 0; width: 100%; transform-origin: left center; transform: rotateY(-112deg); animation: open-door 1s cubic-bezier(0.6, 0, 0.2, 1) 0.25s backwards; }
+[dir='rtl'] .open-fridge-door { transform-origin: right center; transform: rotateY(112deg); }
+[dir='rtl'] .open-fridge-handle { x: 30px; }
+#loading-line { animation: rise 0.5s backwards; }
+.spin { animation: spin 2.4s linear infinite; }
+.spin-back { animation: spin 3.6s linear infinite reverse; }
+.spin-slow { animation: spin 5s linear infinite; }
+@keyframes open-door { from { transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-46px) scale(0.7); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+
+/* ---------- Recipe card ---------- */
+.recipe { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.recipe:nth-child(2) { animation-delay: 0.15s; }
+.ingredients label, .steps label { display: flex; cursor: pointer; border-radius: 14px; }
+.ingredients label:has(:focus-visible), .steps label:has(:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ingredients label { align-items: center; gap: 10px; min-height: 46px; line-height: 1.3; font-weight: 700; }
+.ingredients .picture { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--field); }
+.ingredients .item { flex: 1; min-width: 0; }
+.ingredients .quantity { max-width: 50%; color: var(--soft); font-size: 15px; text-align: end; }
+.steps label { gap: 14px; padding: 6px 0; font-size: 18px; line-height: 1.45; }
+.steps .number { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -8px; font-size: 17px; font-weight: 900; }
+.steps .number svg:first-child { position: absolute; inset: 0; fill: var(--step); transition: transform 0.4s; }
+.steps .number b { position: relative; }
+
+/* A ticked line: check icon, and the text crossed out */
+.recipe .icon.tick { display: none; position: relative; }
+.recipe :checked ~ * .tick { display: block; }
+.recipe :checked ~ .picture img, .recipe :checked ~ .number b { display: none; }
+.recipe :checked ~ .picture { background: var(--primary); color: var(--on-primary); }
+.recipe :checked ~ .number { color: var(--on-primary); }
+.recipe :checked ~ .number svg:first-child { fill: var(--primary); transform: rotate(90deg); }
+.recipe :checked ~ bdi { color: var(--soft); text-decoration: line-through; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1100px) {
+  .home-grid { grid-template-columns: minmax(0, 520px); grid-template-areas: 'text' 'shelf' 'fridge'; justify-content: center; align-content: start; gap: 28px; }
+  .home-grid > * { margin-bottom: 0; }
+}
+
+@media (max-width: 639px) {
+  :root { --wall-height: 124px; }
+  .home-grid { gap: 14px; padding-top: 20px; padding-bottom: 40px; }
+  .big-title { font-size: 58px; }
+  .lang { padding-inline: 8px; font-size: 13px; }
+  /* The shelf scrolls sideways */
+  .shelf { gap: 22px; padding: 10px 24px 0; overflow-x: auto; scrollbar-width: none; background: linear-gradient(#8f4a2b, #8f4a2b) 0 calc(100% - 34px) / 100% 8px no-repeat; }
+  .shelf::before { display: none; }
+  .shelf img { zoom: 0.69; }
+  /* One recipe at a time, chosen with the tabs */
+  .recipe.other { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

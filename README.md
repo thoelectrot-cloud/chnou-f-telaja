@@ -1,77 +1,59 @@
 # Chno f t-tlaja?
 
-Type the ingredients you have at home, get 2 quick Moroccan recipes. In Darija, French and Arabic, light and dark.
+Type, photograph or say what is in your fridge, and get 2 quick Moroccan recipes.
+Darija, French and Arabic. Light and dark.
 
-**Stack:** React + Vite (client), Node + Express (server), Gemini API (recipes, free plan).
+**Made with:** HTML, Tailwind CSS, JavaScript. The AI is [Groq](https://groq.com).
+No install, no `npm`, no server.
 
-## Start
+## Run it
 
-You need Node.js 22.12 or newer (`node -v`).
+1. Open this folder in VS Code.
+2. Install the **Live Server** extension (by Ritwick Dey).
+3. Right-click `index.html` > **Open with Live Server**.
 
-```bash
-npm run setup
-npm run dev
-```
+Do not open `index.html` with a double-click: the browser blocks the JavaScript files that way.
 
-Open http://localhost:5173. Without an API key, the app always shows the same 2 sample recipes.
+## Add your Groq key
 
-## Turn on the AI
+1. Make a free key: https://console.groq.com/keys
+2. In the app, click the key button at the top and paste it.
 
-1. Get a free key at https://aistudio.google.com/apikey.
-2. In the `server` folder, copy `.env.example` and name the copy `.env`.
-3. Put the key after `GEMINI_API_KEY=`.
-4. Stop the app with Ctrl+C and run `npm run dev` again. The terminal must say `mode: AI recipes`.
+Everyone uses their own key. It stays in your browser. **Never write a key in the code, on GitHub or in a chat.**
+Without a key, the app shows sample recipes.
 
-Never put the key in the `client` folder or on GitHub. Anyone who has it can use up your free limit.
-
-The free plan has a limit per minute and per day. On the free plan, Google can use what you send to improve its products, so do not type private information.
-
-## Structure
+## Files
 
 ```
-client/                     what the user sees
-  src/
-    App.jsx                 the state: which screen, ingredients, errors
-    api/recipes.js          the only file that calls our server
-    context/                theme and language, shared everywhere
-    i18n/                   all the text: dz.js, fr.js, ar.js
-    pages/                  Home, Loading, Results
-    components/             FridgeCard, RecipeCard, ChipGroup, Header...
-    styles/                 tokens.css (colours), base, components, pages
-    utils/                  arch shapes, copy text, random pick
-server/                     talks to the AI and hides the key
-  src/
-    index.js                starts the server
-    app.js                  Express setup and error handler
-    routes/                 which URL goes to which function
-    controllers/            checks the request, sends the answer
-    services/ai.service.js  the prompt and the AI call
-    data/                   sample recipes used without a key
+index.html        every screen, and the Tailwind theme
+css/style.css     colours, animations, what Tailwind cannot do
+js/app.js         start here: buttons, form, changing screens
+js/groq.js        everything about the AI: models, questions, key
+js/recipes.js     draws the recipe cards
+js/media.js       photo and microphone
+js/texts.js       all the words, in 3 languages
+js/samples.js     sample recipes, used without a key
+js/utils.js       small helpers
+assets/           drawings
 ```
 
-## How one click works
+## Change something
 
-1. `Home.jsx`: the user presses "3tini l-wasfa!".
-2. `App.jsx`: `search()` shows Loading and calls `fetchRecipes()`.
-3. `api/recipes.js` sends `POST /api/recipes`.
-4. `recipes.controller.js` checks the data, then calls `ai.service.js`.
-5. The AI answers in JSON, the server sends it back, and `App.jsx` shows Results.
+| I want to change      | Open                                |
+| --------------------- | ----------------------------------- |
+| A word on the screen  | `js/texts.js`                       |
+| A colour              | the top of `css/style.css`          |
+| How the AI cooks      | `COOK` in `js/groq.js`              |
+| The AI model          | `MODELS` in `js/groq.js`            |
 
-## API
+## If it does not work
 
-`POST /api/recipes`
+- **Blank or broken page:** use Live Server, not a double-click.
+- **"Groq ma 9bletch l-key":** the key is wrong. Click the key button and paste a new one.
+- **"Wselti l-limit d Groq":** wait one minute and try again.
+- **Anything else:** press F12 > Console and read the line that starts with `Groq:`.
 
-```json
-{ "ingredients": "bayd, maticha", "time": 20, "meal": "3cha", "lang": "dz" }
-```
+## Before a public launch
 
-- `time`: 10, 20 or 30
-- `meal`: `ftor`, `ghda` or `3cha`
-- `lang`: `dz`, `fr` or `ar`
-
-Errors: `400 empty`, `400 invalid`, `422 notFood`, `500 server`.
-
-## Before you put it online
-
-`npm run build`, then `npm start`: the server also serves the React app. Add a rate limit first, or strangers can use up your free limit.
-# chnou-f-telaja
+Visitors do not have a Groq key. For a real public site, add a small server function that keeps one key secret.
+Tailwind also says its browser version is for development, so build the CSS file first.
