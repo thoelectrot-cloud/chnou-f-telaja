@@ -18,12 +18,13 @@ export async function getRecipes(question, signal) {
   return recipes;
 }
 
-export async function readPhoto(photo, lang) {
-  const { ingredients } = await post('photo', json({ photo, lang }));
-  return ingredients;
+// Both return the foods: [{ name: { dz, fr, ar }, sure }]
+export async function readPhoto(photos) {
+  const { foods } = await post('photo', json({ photos }));
+  return foods;
 }
 
 export async function readVoice(sound, lang) {
-  const { ingredients } = await post(`voice?lang=${lang}`, { body: sound });
-  return ingredients;
+  const { foods } = await post(`voice?lang=${lang}`, { body: sound });
+  return foods;
 }

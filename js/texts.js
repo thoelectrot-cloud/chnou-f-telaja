@@ -17,7 +17,6 @@ export const TEXTS = {
     emptyTitle2: 'khawya!',
     emptyText: 'Ma ktebti walo. Zid 3la l-a9all 7aja w7da, b7al bayd wla maticha.',
     shelfHint: 'Brek 3la l-makla bach tzidha',
-    foods: { egg: 'bayd', tomato: 'maticha', bread: 'khobz', onion: 'basla', potato: 'btata', carrot: 'khizzou' },
 
     inputLabel: 'Chno 3ndek?',
     placeholder: 'bayd, maticha, khobz, basla...',
@@ -28,7 +27,10 @@ export const TEXTS = {
     scanning: 'Kanchouf chno kayn...',
     listening: 'Goul chno 3ndek...',
     understanding: 'Kansme3 mzyan...',
-    found: 'L9it had chi. Chouf wach s7i7.',
+    found: 'Hadchi li l9it. Brek 3la × ila chi 7aja ghalta.',
+    maybe: 'Wach 3ndek 7tta hado? Brek bach tzidhom.',
+    remove: '7iyed',
+    add: 'Zid',
 
     timeQuestion: 'Ch7al 3ndek d l-we9t?',
     timeLess: 'N9es 5 min',
@@ -37,7 +39,6 @@ export const TEXTS = {
     meals: { ftor: 'Ftor', ghda: 'Ghda', kaskrot: 'Kaskrot', '3cha': '3cha' },
     submit: '3tini l-wasfa!',
     surprise: 'Surprise me',
-    surpriseList: ['bayd', 'maticha', 'khobz', 'basla', 'btata', 'djaj', 'ton', 'jben', 'khizzou', 'felfla', 'l3des', 'rouz', '9er3a', 'zitoun'],
 
     loadingLines: [
       'Kan9elbo f t-tlaja...',
@@ -86,7 +87,6 @@ export const TEXTS = {
     emptyTitle2: 'est vide !',
     emptyText: "Tu n'as rien écrit. Ajoute au moins un ingrédient, comme des œufs ou des tomates.",
     shelfHint: 'Touche un aliment pour l’ajouter',
-    foods: { egg: 'œufs', tomato: 'tomates', bread: 'pain', onion: 'oignon', potato: 'patates', carrot: 'carottes' },
 
     inputLabel: 'Tu as quoi ?',
     placeholder: 'œufs, tomates, pain, oignon...',
@@ -97,7 +97,10 @@ export const TEXTS = {
     scanning: 'Je regarde ce qu’il y a...',
     listening: 'Dis ce que tu as...',
     understanding: 'J’écoute bien...',
-    found: 'Voilà ce que j’ai trouvé. Vérifie la liste.',
+    found: 'Voilà ce que j’ai trouvé. Touche × pour enlever une erreur.',
+    maybe: 'Tu as aussi ça ? Touche pour ajouter.',
+    remove: 'Enlever',
+    add: 'Ajouter',
 
     timeQuestion: 'Tu as combien de temps ?',
     timeLess: '5 min de moins',
@@ -106,7 +109,6 @@ export const TEXTS = {
     meals: { ftor: 'Petit-déj', ghda: 'Déjeuner', kaskrot: 'Goûter', '3cha': 'Dîner' },
     submit: 'Donne-moi la recette !',
     surprise: 'Surprends-moi',
-    surpriseList: ['œufs', 'tomates', 'pain', 'oignon', 'pommes de terre', 'poulet', 'thon', 'fromage', 'carottes', 'poivron', 'lentilles', 'riz', 'courgette', 'olives'],
 
     loadingLines: [
       'On fouille dans le frigo...',
@@ -155,7 +157,6 @@ export const TEXTS = {
     emptyTitle2: 'فارغة!',
     emptyText: 'لم تكتب شيئًا بعد. أضف مكونًا واحدًا على الأقل، مثل البيض أو الطماطم.',
     shelfHint: 'المس الطعام لإضافته',
-    foods: { egg: 'بيض', tomato: 'طماطم', bread: 'خبز', onion: 'بصل', potato: 'بطاطس', carrot: 'جزر' },
 
     inputLabel: 'ماذا لديك؟',
     placeholder: 'بيض، طماطم، خبز، بصل...',
@@ -166,7 +167,10 @@ export const TEXTS = {
     scanning: 'أنظر ماذا يوجد...',
     listening: 'قل ماذا لديك...',
     understanding: 'أستمع جيدًا...',
-    found: 'هذا ما وجدته. راجع القائمة.',
+    found: 'هذا ما وجدته. اضغط × لحذف الخطأ.',
+    maybe: 'هل لديك هذه أيضاً؟ اضغط لإضافتها.',
+    remove: 'حذف',
+    add: 'إضافة',
 
     timeQuestion: 'كم لديك من الوقت؟',
     timeLess: 'أقل بـ 5 دقائق',
@@ -175,7 +179,6 @@ export const TEXTS = {
     meals: { ftor: 'فطور', ghda: 'غداء', kaskrot: 'عصرونية', '3cha': 'عشاء' },
     submit: 'أعطني الوصفة!',
     surprise: 'فاجئني',
-    surpriseList: ['بيض', 'طماطم', 'خبز', 'بصل', 'بطاطس', 'دجاج', 'تونة', 'جبن', 'جزر', 'فلفل', 'عدس', 'أرز', 'كوسة', 'زيتون'],
 
     loadingLines: [
       'نبحث في الثلاجة...',

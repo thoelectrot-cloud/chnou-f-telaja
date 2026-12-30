@@ -41,6 +41,7 @@
       @utility tool { @apply btn min-h-12 flex-1 bg-sand px-3 py-2 text-[15px] hover:ring-2 hover:ring-gold disabled:cursor-default disabled:opacity-50 max-sm:flex-col max-sm:gap-1 max-sm:rounded-2xl max-sm:px-1 max-sm:text-[13px] max-sm:leading-tight; }
       @utility chip { @apply h-12 cursor-pointer rounded-full border-2 border-line bg-card font-extrabold hover:border-primary aria-pressed:border-primary aria-pressed:bg-pick aria-pressed:text-pick-ink max-sm:text-sm; }
       @utility badge { @apply inline-flex h-9 items-center gap-1.5 rounded-full bg-sand ps-2.5 pe-3.5 text-[15px] font-extrabold; }
+      @utility found-chip { @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-line bg-card ps-4 pe-3 font-extrabold text-ink hover:border-primary; }
       @utility title { @apply text-4xl leading-tight font-black tracking-(--tight) sm:text-5xl; }
     </style>
     <link rel="stylesheet" href="css/style.css" />
@@ -143,7 +144,17 @@
                 <span id="cover-text" class="relative rounded-full bg-card px-4 py-2 font-extrabold"></span>
               </div>
             </div>
-            <p id="message" class="mt-2.5 flex items-center gap-2 leading-snug font-extrabold" role="alert" hidden></p>
+            <p id="message" class="mt-2.5 flex items-center gap-2 leading-snug font-extrabold text-error" role="alert" hidden><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#warning"></use></svg><span></span></p>
+
+            <!-- After a photo or a recording: the foods that the AI found. app.js adds the buttons. -->
+            <div class="mt-3 text-[15px] font-extrabold text-ok" role="status" hidden>
+              <p data-text="found"></p>
+              <div id="found-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="mt-3 text-[15px] font-extrabold" hidden>
+              <p data-text="maybe"></p>
+              <div id="maybe-list" class="mt-2 flex flex-wrap gap-1.5"></div>
+            </div>
 
             <div class="mt-2.5 flex gap-2">
               <button type="button" id="camera" class="tool touch-only"><svg class="icon"><use href="assets/icons.svg#camera"></use></svg><span data-text="camera"></span></button>

@@ -1,14 +1,26 @@
 // Photo and microphone.
 
-// Makes the photo smaller (1280px at most), so it goes faster.
-export async function shrinkPhoto(file, maxSize = 1280) {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+// Cuts a big photo in 2 halves, so the AI sees small things better.
+// The halves share a small part in the middle, so nothing is cut in two. Returns a list of 1 or 2 pictures.
+const MAX_SIZE = 1280;
+const HALF = 0.55;
 
+export async function cutPhoto(file) {
+  const image = await createImageBitmap(file);
+  const { width, height } = image;
+
+  if (Math.max(width, height) <= MAX_SIZE) return [picture(image, 0, 0, width, height)];
+  if (height >= width) return [0, 1 - HALF].map((start) => picture(image, 0, start * height, width, HALF * height));
+  return [0, 1 - HALF].map((start) => picture(image, start * width, 0, HALF * width, height));
+}
+
+// Copies one part of the image, 1280px at most, as a JPEG text.
+function picture(image, x, y, width, height) {
+  const scale = Math.min(1, MAX_SIZE / Math.max(width, height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
-  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  canvas.getContext('2d').drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 

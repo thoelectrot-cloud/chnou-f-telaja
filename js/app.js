@@ -1,12 +1,14 @@
 // The heart of the app: the state, and what every button does.
 import { getRecipes, readPhoto, readVoice } from './api.js';
-import { record, shrinkPhoto } from './media.js';
+import { FOODS, translate } from './foods.js';
+import { cutPhoto, record } from './media.js';
 import { showRecipes } from './recipes.js';
 import { SAMPLES } from './samples.js';
 import { TEXTS } from './texts.js';
-import { $, $$, addWords, flyTo, hasWord, icon, removeWord, wait } from './utils.js';
+import { $, $$, addWords, flyTo, hasWord, icon, removeWord, splitList, wait } from './utils.js';
 
-const FOODS = ['egg', 'tomato', 'bread', 'onion', 'potato', 'carrot'];
+const SHELF = ['egg', 'tomato', 'bread', 'onion', 'potato', 'carrot']; // names from foods.js
+const SURPRISE = [...SHELF, 'chicken', 'tuna', 'fresh_cheese', 'green_pepper', 'lentils', 'rice', 'zucchini', 'olives', 'minced_meat'];
 const MIN_TIME = 5;
 const MAX_TIME = 180;
 
@@ -19,6 +21,7 @@ const saved = localStorage.getItem('lang');
 const state = {
   lang: TEXTS[saved] ? saved : 'dz',
   meal: mealNow(),
+  found: [], // the foods from the last photo or recording: { name: { dz, fr, ar }, sure }
   error: null, // a name from TEXTS.errors, or null
   results: null, // { recipes, sample }
   request: null, // lets us cancel the search
@@ -56,6 +59,7 @@ function drawTexts() {
 
   drawMeals();
   drawShelf();
+  drawFound();
   drawError();
   if (state.results) showRecipes(state.results.recipes, state.meal, t());
 }
@@ -68,14 +72,33 @@ function drawMeals() {
 }
 
 function drawShelf() {
-  $('#shelf').innerHTML = FOODS.map((food) => `
-    <button type="button" data-food="${food}" aria-pressed="${hasWord(field.value, t().foods[food])}">
-      <img src="assets/food/${food}.svg" alt="">${icon('check')}<span>${t().foods[food]}</span>
+  $('#shelf').innerHTML = SHELF.map((food) => `
+    <button type="button" data-food="${food}" aria-pressed="${hasWord(field.value, FOODS[food][state.lang])}">
+      <img src="assets/food/${food}.svg" alt="">${icon('check')}<span>${FOODS[food][state.lang]}</span>
     </button>`).join('');
 }
 
+// The foods that the AI found. In the field: tap to remove. Not sure: tap to add.
+function drawFound() {
+  const inField = (food) => hasWord(field.value, food.name[state.lang]);
+  const draw = (list, foods, sign, action) => {
+    list.replaceChildren(...foods.map((food) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'found-chip';
+      button.ariaLabel = `${action} ${food.name[state.lang]}`;
+      button.append(food.name[state.lang], Object.assign(document.createElement('span'), { textContent: sign, className: 'text-xl leading-none text-accent' }));
+      button.addEventListener('click', () => toggle(food.name[state.lang]));
+      return button;
+    }));
+    list.parentElement.hidden = foods.length === 0;
+  };
+  draw($('#found-list'), state.found.filter(inField), '×', t().remove);
+  draw($('#maybe-list'), state.found.filter((food) => !food.sure && !inField(food)), '+', t().add);
+}
+
 function drawPressedFoods() {
-  $$('[data-food]').forEach((button) => button.setAttribute('aria-pressed', hasWord(field.value, t().foods[button.dataset.food])));
+  $$('[data-food]').forEach((button) => button.setAttribute('aria-pressed', hasWord(field.value, FOODS[button.dataset.food][state.lang])));
 }
 
 function drawError() {
@@ -88,16 +111,8 @@ function drawError() {
   $('#subtitle').textContent = empty ? t().emptyText : t().subtitle;
 
   field.setAttribute('aria-invalid', state.error !== null);
-  drawMessage(state.error ? t().errors[state.error] : '', 'warning', 'text-error');
-}
-
-function drawMessage(message, iconName, colour) {
-  const box = $('#message');
-  box.hidden = !message;
-  box.classList.remove('text-error', 'text-ok');
-  box.classList.add(colour);
-  box.innerHTML = icon(iconName);
-  box.append(message);
+  $('#message').hidden = state.error === null;
+  $('#message span').textContent = t().errors[state.error] ?? '';
 }
 
 function setError(error) {
@@ -108,6 +123,18 @@ function setError(error) {
 function setIngredients(text) {
   field.value = text.slice(0, 300);
   drawPressedFoods();
+  drawFound();
+}
+
+function inNewLanguage(word) {
+  const found = state.found.find((food) => Object.values(food.name).includes(word));
+  return found ? found.name[state.lang] : translate(word, state.lang);
+}
+
+// Adds the word, or removes it if it is already there.
+function toggle(word) {
+  setIngredients(hasWord(field.value, word) ? removeWord(field.value, word, t().comma) : addWords(field.value, [word], t().comma));
+  setError(null);
 }
 
 // ---------- Searching for recipes ----------
@@ -197,13 +224,13 @@ function cover(kind, text = '', photo = '') {
   for (const id of ['camera', 'photo', 'mic']) $(`#${id}`).disabled = Boolean(kind);
 }
 
-// Adds the words that the AI found, or shows the problem.
-async function addFound(findWords) {
+// Shows the foods that the AI found, or the problem.
+async function addFound(findFoods) {
   try {
-    const words = await findWords();
-    setIngredients(addWords(field.value, words, t().comma));
+    state.found = await findFoods();
+    const sure = state.found.filter((food) => food.sure).map((food) => food.name[state.lang]);
+    setIngredients(addWords(field.value, sure, t().comma));
     setError(null);
-    drawMessage(t().found, 'check', 'text-ok');
   } catch (error) {
     showProblem(error);
   } finally {
@@ -220,8 +247,8 @@ async function usePhoto(event) {
   const url = URL.createObjectURL(file);
   cover('photo', t().scanning, url);
   await addFound(async () => {
-    const photo = await shrinkPhoto(file).catch(() => { throw new Error('badPhoto'); });
-    return readPhoto(photo, state.lang);
+    const photos = await cutPhoto(file).catch(() => { throw new Error('badPhoto'); });
+    return readPhoto(photos);
   });
   URL.revokeObjectURL(url);
 }
@@ -261,7 +288,8 @@ $('#cancel').addEventListener('click', goHome);
 $('#edit').addEventListener('click', goHome);
 
 $('#surprise').addEventListener('click', () => {
-  const words = [...t().surpriseList].sort(() => Math.random() - 0.5).slice(0, 4);
+  state.found = [];
+  const words = [...SURPRISE].sort(() => Math.random() - 0.5).slice(0, 4).map((food) => FOODS[food][state.lang]);
   setIngredients(words.join(t().comma));
   search();
 });
@@ -269,20 +297,16 @@ $('#surprise').addEventListener('click', () => {
 field.addEventListener('input', () => {
   setError(null);
   drawPressedFoods();
+  drawFound();
 });
 
 $('#shelf').addEventListener('click', (event) => {
   const button = event.target.closest('[data-food]');
   if (!button) return;
-  const word = t().foods[button.dataset.food];
+  const word = FOODS[button.dataset.food][state.lang];
 
-  if (hasWord(field.value, word)) {
-    setIngredients(removeWord(field.value, word, t().comma));
-  } else {
-    flyTo($('img', button), field);
-    setIngredients(addWords(field.value, [word], t().comma));
-  }
-  setError(null);
+  if (!hasWord(field.value, word)) flyTo($('img', button), field);
+  toggle(word);
 });
 
 $$('[data-meal]').forEach((button) => button.addEventListener('click', () => {
@@ -293,6 +317,7 @@ $$('[data-meal]').forEach((button) => button.addEventListener('click', () => {
 $$('.lang').forEach((button) => button.addEventListener('click', () => {
   state.lang = button.dataset.lang;
   localStorage.setItem('lang', state.lang);
+  field.value = splitList(field.value).map(inNewLanguage).join(t().comma);
   drawTexts();
 }));
 

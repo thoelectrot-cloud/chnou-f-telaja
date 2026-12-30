@@ -32,7 +32,8 @@ js/                 runs in the browser
   api.js            calls our server
   recipes.js        draws the recipe cards
   media.js          photo and microphone
-  texts.js          all the words, in 3 languages
+  foods.js          the food list: every food in 3 languages
+  texts.js          all the other words, in 3 languages
   samples.js        sample recipes, used without a key
   utils.js          small helpers
 server/             runs in Node
@@ -50,13 +51,30 @@ assets/             drawings
 4. `server/groq.js` adds the secret key and asks Groq.
 5. The recipes come back as JSON, and `js/recipes.js` draws the cards.
 
+## How the scan works
+
+1. `js/media.js` cuts a big photo in 2 halves, so small things are easier to see.
+2. The AI looks at the photo and answers with simple names from our list, like `egg` or `green_pepper`.
+3. `server/groq.js` finds each name in `js/foods.js`, which has the right word in Darija, French and Arabic.
+4. Foods the AI is sure about go in the field, with a × to remove them. The others are shown with a +.
+
+**A word is wrong or missing?** Change `js/foods.js`. A new food is one line:
+
+```js
+truffle: { dz: 'terfas', fr: 'truffes', ar: 'ترفاس' },
+```
+
+For better recipes in Darija, change the words and sentences in `DARIJA`, in `server/groq.js`.
+
 ## API
 
 | URL                         | Send                                | Get               |
 | --------------------------- | ----------------------------------- | ----------------- |
 | `POST /api/recipes`         | `{ ingredients, time, meal, lang }` | `{ recipes }`     |
-| `POST /api/photo`           | `{ photo, lang }`                   | `{ ingredients }` |
-| `POST /api/voice?lang=dz`   | the sound file                      | `{ ingredients }` |
+| `POST /api/photo`           | `{ photos }` (1 or 2 JPEG)          | `{ foods }`       |
+| `POST /api/voice?lang=dz`   | the sound file                      | `{ foods }`       |
+
+- A food looks like `{ "name": { "dz": "bayd", "fr": "œufs", "ar": "بيض" }, "sure": true }`.
 
 - `time`: 5 to 180. `meal`: `ftor`, `ghda`, `kaskrot`, `3cha`. `lang`: `dz`, `fr`, `ar`.
 - Errors look like `{ "error": "limit" }`. The texts are in `js/texts.js`.

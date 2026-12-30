@@ -25,20 +25,21 @@ router.post('/recipes', express.json({ limit: '10kb' }), async (req, res) => {
   res.json({ recipes: await getRecipes({ ingredients, time, meal, lang }) });
 });
 
-// POST /api/photo   { photo, lang }  ->  { ingredients }
+// POST /api/photo   { photos }  ->  { foods }   A food: { name: { dz, fr, ar }, sure }
 router.post('/photo', express.json({ limit: '4mb' }), async (req, res) => {
-  const { photo, lang } = req.body ?? {};
-  if (typeof photo !== 'string' || !photo.startsWith('data:image/jpeg;base64,') || !Object.hasOwn(LANGUAGE, lang)) return invalid(res);
+  const { photos } = req.body ?? {};
+  const isPhoto = (photo) => typeof photo === 'string' && photo.startsWith('data:image/jpeg;base64,');
+  if (!Array.isArray(photos) || photos.length < 1 || photos.length > 2 || !photos.every(isPhoto)) return invalid(res);
 
-  res.json({ ingredients: await readPhoto(photo, lang) });
+  res.json({ foods: await readPhoto(photos) });
 });
 
-// POST /api/voice?lang=dz   (the sound file)  ->  { ingredients }
+// POST /api/voice?lang=dz   (the sound file)  ->  { foods }
 router.post('/voice', express.raw({ type: 'audio/*', limit: '4mb' }), async (req, res) => {
   const { lang } = req.query;
   if (!Buffer.isBuffer(req.body) || req.body.length === 0 || !Object.hasOwn(LANGUAGE, lang)) return invalid(res);
 
-  res.json({ ingredients: await readVoice(req.body, req.headers['content-type'], lang) });
+  res.json({ foods: await readVoice(req.body, req.headers['content-type'], lang) });
 });
 
 export default router;
