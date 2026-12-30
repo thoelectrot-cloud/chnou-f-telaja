@@ -1,5 +1,5 @@
 // The only file that talks to the AI. To change the AI provider, change this file.
-import Anthropic from '@anthropic-ai/sdk';
+import { GoogleGenAI } from '@google/genai';
 
 const LANGUAGE = {
   dz: 'Moroccan Darija written in Latin letters with numbers (3, 7, 9), like "9ette3 l-basla"',
@@ -48,27 +48,21 @@ Rules:
 - If it contains no food, return an empty recipes list.`;
 
 export async function generateRecipes({ ingredients, time, meal, lang }) {
-  const client = new Anthropic({ timeout: 30_000, maxRetries: 1 }); // reads ANTHROPIC_API_KEY from .env
+  const ai = new GoogleGenAI({}); // reads GEMINI_API_KEY from .env
 
-  const response = await client.messages.create({
-    model: process.env.AI_MODEL || 'claude-haiku-5-5',
-    max_tokens: 3000,
-    system: SYSTEM,
-    messages: [
-      {
-        role: 'user',
-        content: `Ingredients: ${ingredients}
+  const answer = await ai.interactions.create({
+    model: process.env.AI_MODEL || 'gemini-3.8-flash',
+    store: false, // do not keep this conversation on Google's side
+    system_instruction: SYSTEM,
+    input: `Ingredients: ${ingredients}
 Meal: ${MEAL[meal]}
 Total time: ${time} minutes at most
 Write all the text in: ${LANGUAGE[lang]}`,
-      },
-    ],
-    output_config: { format: { type: 'json_schema', schema: SCHEMA } },
-  });
+    response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
+  }, { timeout_ms: 30_000 }); // give up after 30 seconds
 
-  if (response.stop_reason !== 'end_turn') {
-    throw new Error(`AI stopped early: ${response.stop_reason}`);
+  if (answer.status !== 'completed') {
+    throw new Error(`AI stopped early: ${answer.status}`);
   }
-  const answer = response.content.filter((block) => block.type === 'text').at(-1);
-  return JSON.parse(answer.text).recipes.slice(0, 2);
+  return JSON.parse(answer.output_text).recipes.slice(0, 2);
 }

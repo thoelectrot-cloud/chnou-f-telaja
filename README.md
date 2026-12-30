@@ -2,7 +2,7 @@
 
 Type the ingredients you have at home, get 2 quick Moroccan recipes. In Darija, French and Arabic, light and dark.
 
-**Stack:** React + Vite (client), Node + Express (server), Claude API (recipes).
+**Stack:** React + Vite (client), Node + Express (server), Gemini API (recipes, free plan).
 
 ## Start
 
@@ -17,12 +17,14 @@ Open http://localhost:5173. Without an API key, the app always shows the same 2 
 
 ## Turn on the AI
 
-1. Get a key at https://platform.claude.com/settings/keys (API use is paid).
+1. Get a free key at https://aistudio.google.com/apikey.
 2. In the `server` folder, copy `.env.example` and name the copy `.env`.
-3. Put the key after `ANTHROPIC_API_KEY=`.
+3. Put the key after `GEMINI_API_KEY=`.
 4. Stop the app with Ctrl+C and run `npm run dev` again. The terminal must say `mode: AI recipes`.
 
-Never put the key in the `client` folder or on GitHub. Anyone who has it can spend your credit.
+Never put the key in the `client` folder or on GitHub. Anyone who has it can use up your free limit.
+
+The free plan has a limit per minute and per day. On the free plan, Google can use what you send to improve its products, so do not type private information.
 
 ## Structure
 
@@ -71,5 +73,5 @@ Errors: `400 empty`, `400 invalid`, `422 notFood`, `500 server`.
 
 ## Before you put it online
 
-`npm run build`, then `npm start`: the server also serves the React app. Add a rate limit first, or strangers can use up your API credit.
+`npm run build`, then `npm start`: the server also serves the React app. Add a rate limit first, or strangers can use up your free limit.
 # chnou-f-telaja

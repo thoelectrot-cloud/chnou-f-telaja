@@ -19,7 +19,7 @@ export async function createRecipes(req, res) {
   }
 
   // 2. No API key yet? Send the sample recipes, so the app still works.
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!process.env.GEMINI_API_KEY) {
     return res.json({ recipes: getSampleRecipes(lang), sample: true });
   }
 
