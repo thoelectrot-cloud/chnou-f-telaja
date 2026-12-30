@@ -1,0 +1,77 @@
+/* All the colours. Components only use these names, never raw hex values. */
+:root {
+  color-scheme: light;
+  --bg: #F7F1E8;
+  --card: #FFFFFF;
+  --primary: #2E4BC6;
+  --on-primary: #FFFFFF;
+  --accent: #C8553D;
+  --gold: #E3A72F;
+  --text: #2B1E16;
+  --muted: #5E4C41;
+  --placeholder: #75645A;
+  --line: #E8DCCB;
+  --field: #FBF8F3;
+  --selected-bg: #E9EDFB;
+  --selected-text: #22399B;
+  --zellige: #2E4BC6;
+  --zellige-page-opacity: 0.09;
+  --zellige-arch-opacity: 0.2;
+  --inverse: #2B1E16;
+  --on-inverse: #FFFFFF;
+  --shelf: #2B1E16;
+  --fridge-shelf: #2B1E16;
+  --fridge-light: #FBE8C2;
+  --step-bg: #F8E2DB;
+  --error-text: #A63C26;
+  --badge-bg: #FBE8C2;
+  --shadow: rgba(43,30,22,0.12);
+  --shadow-small: rgba(43,30,22,0.06);
+  --shadow-primary: rgba(46,75,198,0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0F1424;
+  --card: #1A2136;
+  --primary: #5B7BFF;
+  --on-primary: #0F1424;
+  --accent: #E07A5F;
+  --gold: #F2C14E;
+  --text: #F5EFE6;
+  --muted: #B9BFD0;
+  --placeholder: #9AA3BB;
+  --line: #343E5E;
+  --field: #131A2D;
+  --selected-bg: #26325F;
+  --selected-text: #CBD5FF;
+  --zellige: #F2C14E;
+  --zellige-page-opacity: 0.08;
+  --zellige-arch-opacity: 0.16;
+  --inverse: #F5EFE6;
+  --on-inverse: #0F1424;
+  --shelf: #4A5680;
+  --fridge-shelf: #0F1424;
+  --fridge-light: #F8E3B0;
+  --step-bg: #46303A;
+  --error-text: #F0A08B;
+  --badge-bg: #3F3829;
+  --shadow: rgba(0,0,0,0.4);
+  --shadow-small: rgba(0,0,0,0.25);
+  --shadow-primary: rgba(91,123,255,0.22);
+}
+
+:root {
+  --font: 'Nunito', 'Cairo', sans-serif;
+  --title-spacing: -0.045em;
+  --title-line: 0.94;
+  --heading-spacing: -0.03em;
+}
+
+/* Arabic letters must stay joined, so no negative spacing. */
+[dir='rtl'] {
+  --font: 'Cairo', 'Nunito', sans-serif;
+  --title-spacing: 0;
+  --title-line: 1.2;
+  --heading-spacing: 0;
+}
