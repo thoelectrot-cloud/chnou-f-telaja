@@ -176,6 +176,7 @@ body::after {
   .home-grid > * { margin-bottom: 0; }
 }
 
+ 
 @media (max-width: 639px) {
   :root { --wall-height: 124px; }
   .home-grid { gap: 14px; padding-top: 20px; padding-bottom: 40px; }
@@ -189,6 +190,50 @@ body::after {
   .recipe.other { display: none; }
 }
 
+/* ---------- Shelf animation ---------- */
+.shelf button img {
+  animation: float 2.8s ease-in-out infinite;
+}
+
+.shelf button:nth-child(2n) img {
+  animation-delay: -1.4s;
+}
+
+.shelf button:hover img {
+  animation-play-state: paused;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.shelf {
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.shelf-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+  width: max-content;
+  padding-inline-end: 36px;
+  animation: slide 32s linear infinite !important;
+}
+
+.shelf-track:has(button:hover) {
+  animation-play-state: paused !important;
+}
+
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+
