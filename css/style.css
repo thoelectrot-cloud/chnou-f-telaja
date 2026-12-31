@@ -231,6 +231,16 @@ body::after {
   to { transform: translateX(-50%); }
 }
 
+/* Arabic starts on the right, so the shelf moves the other way */
+[dir='rtl'] .shelf-track {
+  animation-name: slide-rtl !important;
+}
+
+@keyframes slide-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
