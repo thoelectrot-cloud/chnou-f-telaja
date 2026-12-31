@@ -162,7 +162,7 @@ function title({ known, kind, main_foods, ingredients }) {
 
 const ICONS = {
   egg: ['egg'], tomato: ['tomato', 'tomato_paste'], onion: ['onion'], potato: ['potato', 'sweet_potato'], carrot: ['carrot'],
-  bread: ['bread', 'toast_bread', 'msemen'],
+  bread: ['bread', 'toast_bread', 'msemen', 'baghrir', 'harcha', 'warka'],
   oil: ['oil', 'olive_oil', 'vinegar'],
   herb: ['parsley', 'coriander', 'celery', 'mint', 'thyme', 'basil', 'bay_leaf'],
   spice: ['salt', 'black_pepper', 'cumin', 'paprika', 'turmeric', 'ginger', 'cinnamon', 'saffron', 'ras_el_hanout', 'harissa'],
@@ -178,7 +178,7 @@ const HEAT = ['fry', 'saute', 'boil', 'steam', 'grill', 'toast', 'bake', 'simmer
 const IN_PAN = ['add', 'pour', 'put_on', 'break_on_top', 'mix', 'fill'];
 // Foods that we never serve raw, and the minutes that we add when the AI forgets to cook them
 const RAW = {
-  egg: 4, chicken: 15, turkey: 15, beef: 20, lamb: 20, minced_meat: 10, sausage: 10, liver: 8, fish: 10, sardines: 8, shrimp: 5, squid: 10,
+  egg: 4, chicken: 15, turkey: 15, beef: 20, lamb: 20, minced_meat: 10, sausage: 10, liver: 8, fish: 10, salmon: 10, sardines: 8, shrimp: 5, squid: 10,
 };
 const step = (action, foods = [], minutes = 0) => ({ action, foods, with: [], minutes });
 
