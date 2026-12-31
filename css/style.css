@@ -176,6 +176,7 @@ body::after {
   .home-grid > * { margin-bottom: 0; }
 }
 
+ 
 @media (max-width: 639px) {
   :root { --wall-height: 124px; }
   .home-grid { gap: 14px; padding-top: 20px; padding-bottom: 40px; }
@@ -189,6 +190,23 @@ body::after {
   .recipe.other { display: none; }
 }
 
+/* ---------- Track (scrolling vegetables) ---------- */
+.track {
+  animation: slide 32s linear infinite;
+}
+.track:has(.veg:hover) {
+  animation-play-state: paused;
+}
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 639px) {
+  /* ... */
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
