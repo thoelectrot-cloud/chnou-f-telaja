@@ -190,23 +190,26 @@ body::after {
   .recipe.other { display: none; }
 }
 
-/* ---------- Track (scrolling vegetables) ---------- */
-.track {
-  animation: slide 32s linear infinite;
-}
-.track:has(.veg:hover) {
-  animation-play-state: paused;
-}
-@keyframes slide {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* ---------- Shelf animation ---------- */
+.shelf button img {
+  animation: float 2.8s ease-in-out infinite;
 }
 
-@media (max-width: 639px) {
-  /* ... */
+.shelf button:nth-child(2n) img {
+  animation-delay: -1.4s;
+}
+
+.shelf button:hover img {
+  animation-play-state: paused;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
 
