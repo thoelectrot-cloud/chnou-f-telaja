@@ -1,5 +1,14 @@
-// All the text of the app, in 3 languages.
+// ============================================================================
+// ALL THE TEXT OF THE APP, in 3 languages:
+//   dz: Darija, fr: French, ar: Arabic
+//
 // In index.html, data-text="submit" shows TEXTS[language].submit
+// (js/app.js does it, in drawTexts).
+//
+// To change a sentence: change it here, nowhere else.
+// To add one: use the same name in the 3 languages.
+// "dir" is the direction: 'ltr' = left to right, 'rtl' = right to left, for Arabic.
+// ============================================================================
 export const TEXTS = {
   dz: {
     lang: 'ary-Latn',

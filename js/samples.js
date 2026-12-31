@@ -1,4 +1,9 @@
-// Two example recipes per language. Shown while there is no Groq key.
+// ============================================================================
+// EXAMPLE RECIPES: 2 for each language
+//
+// The app shows them when there is no Groq key, with a yellow note that says so.
+// So everybody can try the app. They have the same shape as the recipes of the AI.
+// ============================================================================
 export const SAMPLES = {
   dz: [
     {

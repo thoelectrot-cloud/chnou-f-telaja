@@ -1,4 +1,16 @@
-/* Colours and the few things that Tailwind classes can't do well (animations, zellige wall). */
+/* ============================================================================
+   THE STYLE
+
+   Most of the design is in index.html, with Tailwind classes ("flex", "bg-card"...).
+   This file has only what Tailwind does not do well:
+     1. the colours, for the light and the dark theme
+     2. the zellige wall and the shelf
+     3. the animations
+     4. the changes for small screens
+
+   A colour is a variable: --primary. We use it with var(--primary).
+   The dark theme only gives other values to the same names, so nothing else changes.
+   ============================================================================ */
 
 :root {
   color-scheme: light;
@@ -32,6 +44,7 @@
   --tight: -0.03em;
 }
 
+/* js/app.js writes data-theme="dark" on <html> when you click the sun */
 [data-theme='dark'] {
   color-scheme: dark;
   --page: #0f1424;
@@ -93,7 +106,9 @@ body::after {
   background: var(--wall) 0 0 repeat-x;
 }
 
-/* ---------- Home ---------- */
+/* ---------- Home ----------
+   A grid with names: the text and the shelf on the left, the fridge on the right.
+   clamp(min, normal, max) makes a size that follows the screen, but never too small or too big. */
 .home-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(440px, 36vw, 520px);
@@ -117,7 +132,7 @@ body::after {
 @media (max-width: 1340px) { .shelf img { zoom: 0.77; } }
 @media (max-width: 1220px) { .shelf img { zoom: 0.64; } }
 
-/* Photo and voice */
+/* Photo and voice: the light that scans the photo, and the waves when we listen */
 .beam { position: absolute; inset-block: 0; left: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--gold)); opacity: 0.75; animation: beam 1.6s ease-in-out infinite alternate; }
 .waves { display: flex; gap: 4px; height: 36px; }
 .waves i { width: 5px; border-radius: 9px; background: var(--accent); animation: wave 0.9s ease-in-out infinite alternate; }
@@ -126,7 +141,8 @@ body::after {
 @keyframes beam { from { transform: translateX(-60%); } to { transform: translateX(300%); } }
 @keyframes wave { from { transform: scaleY(0.2); } }
 
-/* ---------- Loading: the door opens, the light comes on ---------- */
+/* ---------- Loading: the door opens, the light comes on ----------
+   perspective gives the depth, and rotateY turns the door around its left side. */
 #loading { display: flex; }
 .open-fridge { position: relative; width: min(310px, 72vw); perspective: 1100px; }
 .open-fridge > svg:first-child { filter: drop-shadow(0 24px 40px var(--shadow)); }
@@ -161,7 +177,8 @@ body::after {
 .steps .number svg:first-child { position: absolute; inset: 0; fill: var(--step); transition: transform 0.4s; }
 .steps .number b { position: relative; }
 
-/* A ticked line: check icon, and the text crossed out */
+/* A ticked line: check icon, and the text crossed out.
+   No JavaScript here: ":checked ~" means "what comes after a ticked checkbox". */
 .recipe .icon.tick { display: none; position: relative; }
 .recipe :checked ~ * .tick { display: block; }
 .recipe :checked ~ .picture img, .recipe :checked ~ .number b { display: none; }
@@ -182,7 +199,7 @@ body::after {
   .home-grid { gap: 14px; padding-top: 20px; padding-bottom: 40px; }
   .big-title { font-size: 58px; }
   .lang { padding-inline: 8px; font-size: 13px; }
-  /* The shelf scrolls sideways */
+  /* A smaller shelf. It moves by itself: see "Shelf animation" below */
   .shelf { gap: 22px; padding: 10px 24px 0; overflow-x: auto; scrollbar-width: none; background: linear-gradient(#8f4a2b, #8f4a2b) 0 calc(100% - 34px) / 100% 8px no-repeat; }
   .shelf::before { display: none; }
   .shelf img { zoom: 0.69; }
@@ -190,7 +207,11 @@ body::after {
   .recipe.other { display: none; }
 }
 
-/* ---------- Shelf animation ---------- */
+/* ---------- Shelf animation ----------
+   Two movements: each food floats up and down (float), and the whole line slides (slide).
+   The foods are in the line 2 times (see drawShelf in js/app.js). The line slides by 50%,
+   which is exactly one group, then starts again. So you never see where it begins.
+   With the mouse on a food, the line stops, so it is easy to click. */
 .shelf button img {
   animation: float 2.8s ease-in-out infinite;
 }
@@ -242,6 +263,7 @@ body::after {
 }
 
 
+/* For people who turned off animations on their device */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

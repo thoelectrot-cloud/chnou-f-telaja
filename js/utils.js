@@ -1,10 +1,15 @@
-// Small helpers used in many files.
+// ============================================================================
+// SMALL HELPERS that many files use. They know nothing about the rest of the app.
+// ============================================================================
 
+// Short names: $('#form') finds one element, $$('.lang') finds all of them, as a list.
 export const $ = (selector, parent = document) => parent.querySelector(selector);
 export const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
+// await wait(1800) waits 1.8 seconds.
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The HTML of an icon. All the icons are in one file: assets/icons.svg
 export const icon = (name, classes = '') => `<svg class="icon ${classes}" aria-hidden="true"><use href="assets/icons.svg#${name}"></use></svg>`;
 
 // Puts a hidden joiner after "-", so words like "l-basla" stay on one line.
@@ -12,12 +17,15 @@ export const keepTogether = (text) => text.replaceAll('-', '-\u2060');
 
 // ---------- The ingredients are one text, separated by commas ----------
 
+// 'bayd, maticha' -> ['bayd', 'maticha']
 export const splitList = (text) => text.split(/[,،\n]/).map((word) => word.trim()).filter(Boolean);
 
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+// Is the word already in the list?
 export const hasWord = (text, word) => splitList(text).some((item) => same(item, word));
 
+// Adds words at the end, but never the same word twice.
 export function addWords(text, words, comma) {
   const list = splitList(text);
   for (const word of words) {
@@ -30,6 +38,8 @@ export const removeWord = (text, word, comma) => splitList(text).filter((item) =
 
 // ---------- Animation: the food flies from the shelf into the fridge ----------
 
+// A copy of the picture flies from its place to the target, then disappears.
+// People who turned off animations on their device do not see it.
 export function flyTo(element, target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 

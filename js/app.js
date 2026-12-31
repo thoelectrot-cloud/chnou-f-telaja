@@ -1,4 +1,22 @@
-// The heart of the app: the state, and what every button does.
+// ============================================================================
+// THE HEART OF THE APP. index.html loads this file, and this file uses the others.
+//
+// The idea of the project:
+//   You tell the app what is in your fridge (write it, take a photo, or say it),
+//   and the AI gives you 2 quick Moroccan recipes.
+//
+// The page has 3 screens in index.html: #home, #loading and #results.
+// Only one is visible. show('results') changes the screen, the page never reloads.
+//
+// How this file works:
+//   1. "state" remembers everything (language, meal, foods found, error...)
+//   2. the draw...() functions show the state on the page
+//   3. a click changes the state, then calls a draw...() function
+//
+// What happens when you click "3tini l-wasfa!":
+//   search() -> js/api.js -> the server -> js/groq.js -> Groq
+//   -> 2 recipes come back -> js/recipes.js draws the cards
+// ============================================================================
 import { NO_SERVER, getKey, getRecipes, readPhoto, readVoice, saveKey } from './api.js';
 import { FOODS, findFood, splitFoods, translate } from './foods.js';
 import { cutPhoto, record } from './media.js';
@@ -7,6 +25,7 @@ import { SAMPLES } from './samples.js';
 import { TEXTS } from './texts.js';
 import { $, $$, addWords, flyTo, hasWord, icon, removeWord, splitList, wait } from './utils.js';
 
+// The foods on the wooden shelf, and the foods that "Surprise me" can choose.
 const SHELF = ['egg', 'tomato', 'bread', 'onion', 'potato', 'carrot']; // names from foods.js
 const SURPRISE = [...SHELF, 'chicken', 'tuna', 'fresh_cheese', 'green_pepper', 'lentils', 'rice', 'zucchini', 'olives', 'minced_meat'];
 const MIN_TIME = 5;
@@ -26,8 +45,10 @@ const state = {
   results: null, // { recipes, sample }
   request: null, // lets us cancel the search
 };
+// All the texts in the current language: t().submit is "3tini l-wasfa!" in Darija.
 const t = () => TEXTS[state.lang];
 
+// Chooses the meal from the hour, so the user has one thing less to do.
 function mealNow() {
   const hour = new Date().getHours();
   if (hour < 11) return 'ftor';
@@ -38,11 +59,14 @@ function mealNow() {
 
 // ---------- Drawing the page from the state ----------
 
+// Shows one screen and hides the other two.
 function show(screen) {
   for (const id of ['home', 'loading', 'results']) $(`#${id}`).hidden = id !== screen;
   scrollTo(0, 0);
 }
 
+// Writes every text of the page again. It runs at the start and when the language changes.
+// In index.html, data-text="submit" means: put TEXTS[language].submit here.
 function drawTexts() {
   document.documentElement.lang = t().lang;
   document.documentElement.dir = t().dir; // "rtl" flips the whole page for Arabic
@@ -65,6 +89,8 @@ function drawTexts() {
   if (state.results) showRecipes(state.results.recipes, state.meal, t());
 }
 
+// The 4 meal buttons. aria-pressed="true" is the chosen one: the CSS makes it blue,
+// and a screen reader can say it.
 function drawMeals() {
   $$('[data-meal]').forEach((button) => {
     button.textContent = t().meals[button.dataset.meal];
@@ -72,6 +98,9 @@ function drawMeals() {
   });
 }
 
+// The moving shelf. The buttons are there 2 times, one group after the other:
+// when the first group leaves the screen, the second one takes its place, so the loop never stops.
+// The movement itself is in css/style.css ("Shelf animation").
 function drawShelf() {
   const buttons = SHELF.map((food) => `
     <button type="button" data-food="${food}" aria-pressed="${hasWord(field.value, FOODS[food][state.lang])}">
@@ -109,10 +138,12 @@ function drawUnknown() {
   $('#unknown-note span').textContent = `${t().unknown} ${unknown.join(t().comma)}`;
 }
 
+// Puts a check on the shelf foods that are already in the text field.
 function drawPressedFoods() {
   $$('[data-food]').forEach((button) => button.setAttribute('aria-pressed', hasWord(field.value, FOODS[button.dataset.food][state.lang])));
 }
 
+// Shows the error under the field. When the field is empty, the big title changes too: "T-tlaja khawya!"
 function drawError() {
   const empty = state.error === 'empty';
   $('#greeting').hidden = empty;
@@ -132,12 +163,14 @@ function setError(error) {
   drawError();
 }
 
+// Every change of the text field by the app goes through here, so the page always follows.
 function setIngredients(text) {
   field.value = text.slice(0, 300);
   drawPressedFoods();
   drawFound();
 }
 
+// The user changes the language: "maticha" becomes "tomates".
 function inNewLanguage(word) {
   const found = state.found.find((food) => Object.values(food.name).includes(word));
   return found ? found.name[state.lang] : translate(word, state.lang);
@@ -151,6 +184,11 @@ function toggle(word) {
 
 // ---------- Searching for recipes ----------
 
+// The main function: it takes the ingredients and shows 2 recipes.
+//
+// try      the normal way: ask, wait, show the results
+// catch    something went wrong: go back home and show the error
+// finally  always runs at the end, with or without an error
 async function search() {
   if (!field.value.trim()) return setError('empty');
   if (NO_SERVER && !getKey() && !keySkipped) return askKey(search);
@@ -158,12 +196,15 @@ async function search() {
   setError(null);
   show('loading');
   const stopLines = changeLines();
+// An AbortController is a stop button for fetch(). goHome() uses it when the user cancels.
   const request = new AbortController();
   state.request = request;
 
   try {
     const question = { ingredients: field.value, time: minutes(), meal: state.meal, lang: state.lang };
     let sample = false;
+// Promise.all waits for 2 things at the same time: the recipes, and 1.8 seconds.
+// So the fridge animation has time to play, even when the AI is very fast.
     const [recipes] = await Promise.all([
       getRecipes(question, request.signal).catch((error) => {
         if (error.message !== 'noKey') throw error;
@@ -202,6 +243,7 @@ function changeLines() {
   return () => clearInterval(timer);
 }
 
+// error.message is a short code, like 'limit'. TEXTS.errors has the sentence for each code.
 function showProblem(error) {
   const known = error.message in t().errors;
   if (!known) console.error(error);
@@ -216,6 +258,7 @@ function goHome() {
 
 // ---------- Time ----------
 
+// Keeps the time between 5 and 180 minutes. Not a number? Then 20.
 const inRange = (number) => Math.min(MAX_TIME, Math.max(MIN_TIME, Math.round(number) || 20));
 const minutes = () => inRange(Number(timeInput.value));
 
@@ -239,7 +282,9 @@ function cover(kind, text = '', photo = '') {
   for (const id of ['camera', 'photo', 'mic']) $(`#${id}`).disabled = Boolean(kind);
 }
 
-// Shows the foods that the AI found, or the problem.
+// Shows the foods that the AI found, or the problem. The photo and the voice both use it:
+// findFoods is the function that asks the AI (readPhoto or readVoice).
+// Sure foods go into the text field. The others become buttons with a +.
 async function addFound(findFoods) {
   try {
     state.found = await findFoods();
@@ -253,6 +298,7 @@ async function addFound(findFoods) {
   }
 }
 
+// The user chose a photo: show it, cut it (js/media.js), and ask the AI what is in it.
 async function usePhoto(event) {
   const file = event.target.files[0];
   event.target.value = ''; // so the same photo can be chosen again
@@ -270,6 +316,7 @@ async function usePhoto(event) {
 
 let stopRecording = () => {};
 
+// The user clicked the mic: record (js/media.js), then send the sound to the AI.
 async function startMic() {
   setError(null);
   try {
@@ -286,6 +333,8 @@ async function startMic() {
   }
 }
 
+// The real file inputs are hidden, because we cannot style them.
+// Our buttons click on them, and "change" runs when a photo is chosen.
 $('#camera').addEventListener('click', () => $('#camera-file').click());
 $('#photo').addEventListener('click', () => $('#photo-file').click());
 $('#camera-file').addEventListener('change', usePhoto);
@@ -298,6 +347,7 @@ $('#stop').addEventListener('click', () => stopRecording());
 let afterKey = null; // what to do after the window closes
 let keySkipped = false; // the user wants to see the sample recipes
 
+// Opens the window. next is what we do after the key is saved, for example search().
 function askKey(next = null) {
   afterKey = next;
   $('#key').value = getKey();
@@ -318,6 +368,7 @@ $('#key-skip').addEventListener('click', () => {
 
 // ---------- The other buttons ----------
 
+// A form normally reloads the page. preventDefault() stops that, and we search instead.
 $('#form').addEventListener('submit', (event) => {
   event.preventDefault();
   search();
@@ -332,12 +383,15 @@ $('#surprise').addEventListener('click', () => {
   search();
 });
 
+// Runs at every letter that the user types.
 field.addEventListener('input', () => {
   setError(null);
   drawPressedFoods();
   drawFound();
 });
 
+// One listener for the whole shelf, not one for each food.
+// So it still works after drawShelf() makes new buttons. closest() finds the button that was clicked.
 $('#shelf').addEventListener('click', (event) => {
   const button = event.target.closest('[data-food]');
   if (!button) return;
@@ -366,5 +420,6 @@ $('#theme').addEventListener('click', () => {
 });
 
 // ---------- Start ----------
+// Everything above only prepares the app. This line shows the page for the first time.
 
 drawTexts();

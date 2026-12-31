@@ -1,4 +1,15 @@
-// Shows the recipe cards on the results page.
+// ============================================================================
+// DRAWS THE 2 RECIPE CARDS on the results page
+//
+// js/app.js calls showRecipes(). A recipe looks like this:
+//   {
+//     name: 'Bayd b maticha', minutes: 10, art: 'eggs',
+//     ingredients: [{ name: 'Bayd', quantity: '3', icon: 'egg' }],
+//     steps: ['9ette3 l-basla...', ...],
+//   }
+// "art" and "icon" are names of drawings in assets/dishes and assets/icons.
+// In this file, t is the texts of the current language (js/texts.js).
+// ============================================================================
 import { $, $$, icon, keepTogether } from './utils.js';
 
 const MEAL_ICONS = { ftor: 'sunrise', ghda: 'sun', kaskrot: 'tea', '3cha': 'moon' };
@@ -9,7 +20,9 @@ function minutesText(n, t) {
   return `${n} ${t.minutes}`;
 }
 
-// The AI wrote these words, so we always use textContent, never innerHTML.
+// One ingredient: a checkbox, a small drawing, the name and the quantity.
+// The AI wrote these words, so we always use textContent, never innerHTML:
+// innerHTML could run bad code hidden in the text, textContent only shows it.
 function ingredientLine(item) {
   const li = document.createElement('li');
   li.innerHTML = `
@@ -25,6 +38,7 @@ function ingredientLine(item) {
   return li;
 }
 
+// One step: a star with its number, and the sentence. Ticking it is only CSS (:checked).
 function stepLine(step, number) {
   const li = document.createElement('li');
   li.innerHTML = `
@@ -61,6 +75,7 @@ async function copyRecipe(button, recipe, t) {
   setTimeout(() => (label.textContent = t.copy), 2000);
 }
 
+// Copies the <template> of index.html and fills it with one recipe.
 function recipeCard(recipe, meal, t) {
   const card = $('#recipe-template').content.cloneNode(true).firstElementChild;
 
@@ -82,6 +97,7 @@ function recipeCard(recipe, meal, t) {
   return card;
 }
 
+// The main function of this file. Computer: 2 cards side by side. Phone: one card, and tabs to change.
 export function showRecipes(recipes, meal, t) {
   const cards = recipes.map((recipe) => recipeCard(recipe, meal, t));
 
@@ -95,6 +111,7 @@ export function showRecipes(recipes, meal, t) {
     return tab;
   });
 
+// Shows one recipe on phones. The CSS class "other" hides the card that is not chosen.
   function choose(number) {
     cards.forEach((card, i) => card.classList.toggle('other', i !== number));
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', i === number));

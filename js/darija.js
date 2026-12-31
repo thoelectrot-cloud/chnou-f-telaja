@@ -1,7 +1,19 @@
-// Writes the recipes in Darija. The AI is bad at Darija, so it only gives us a plan in simple English:
+// ============================================================================
+// WRITES THE RECIPES IN DARIJA
+//
+// The AI is bad at Darija, so it never writes it. It only gives us a plan in simple English:
 //   { action: 'fry', foods: ['onion'], with: ['olive_oil'], minutes: 3 }
-// and this file writes the sentence: "9elli l-basla f zit l-3oud, 3 d9aye9."
-// A sentence sounds wrong? Change it here, and it is right in every recipe.
+// and this file writes the sentence:
+//   "9elli l-basla f zit l-3oud, 3 d9aye9."
+//
+// The way of a plan: writeRecipe() at the end of the file
+//   title()     finds the name and the drawing of the dish
+//   repair()    fixes the mistakes of the AI (raw eggs, forgotten steps...)
+//   STEPS       has the sentence for each action
+//   quantity()  writes "2 m3ale9" or "nos kas"
+//
+// A sentence sounds wrong? Change it in STEPS, and it is right in every recipe.
+// ============================================================================
 import { FOODS } from './foods.js';
 
 // ---------- Words ----------
@@ -21,6 +33,7 @@ function the(food) {
 // ['l-basla', 't-touma', 'l-maticha'] -> "l-basla, t-touma w l-maticha"
 const join = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} w ${words.at(-1)}`);
 
+// 3 -> "3 d9aye9", 20 -> "20 d9i9a", 75 -> "sa3a w 15 d9i9a"
 function time(minutes) {
   if (minutes < 1) return '';
   if (minutes === 1) return 'd9i9a';
@@ -43,6 +56,7 @@ const UNITS = {
 };
 const PARTS = { 0.25: 'rbe3', 0.5: 'nos', 0.75: 'tlata d rbe3' };
 
+// (2, 'spoon') -> "2 m3ale9", (0.5, 'glass') -> "nos kas", (0, ...) -> "chwiya"
 function quantity(amount, unit) {
   if (!UNITS[unit] || !(amount > 0)) return 'chwiya'; // a little
   if (unit === 'small_spoon' && amount < 0.5) return 'chwiya';
@@ -131,6 +145,8 @@ const KINDS = {
 };
 const SAME = { eggs: 'egg', omelette: 'egg', toast: 'bread', sandwich: 'bread', couscous: 'couscous', pasta: 'pasta', rice: 'rice' }; // no "Bayd b l-bayd"
 
+// A known dish first ("Bayd b maticha"), but only if its foods are really in the recipe.
+// If not, we build a name: kind + main foods, like "Chorba b l-khizzou".
 function title({ known, kind, main_foods, ingredients }) {
   const all = ingredients.map(({ food }) => food);
   if (KNOWN[known]?.[2].every((food) => all.includes(food))) return KNOWN[known];
@@ -179,6 +195,7 @@ export function forgotten({ ingredients, steps }) {
   return ingredients.map(({ food }) => food).filter((food) => !used.has(food) && !SMALL.includes(food));
 }
 
+// Checks the plan before we write it. The most important rule: never serve raw eggs, meat or fish.
 function repair({ kind, steps }) {
   // Only the steps that give a real sentence. A hidden step must not count as cooking.
   let fixed = steps
@@ -234,6 +251,7 @@ function shortList(foods, all) {
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+// The main function of this file: js/groq.js gives it a plan and gets a recipe that js/recipes.js can draw.
 export function writeRecipe(plan) {
   const [dish, art] = title(plan);
   const spices = plan.ingredients.map(({ food }) => food).filter((food) => SPICES.includes(food));
@@ -251,7 +269,8 @@ export function writeRecipe(plan) {
   };
 }
 
-// The words that the AI may use in its plan
+// The words that the AI may use in its plan. js/groq.js puts them in the prompt.
+// So when you add a new action to STEPS, the AI knows it too.
 export const PLAN_WORDS = {
   actions: Object.keys(STEPS).join(', '),
   units: Object.keys(UNITS).join(', '),

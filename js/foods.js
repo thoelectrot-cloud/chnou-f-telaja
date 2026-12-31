@@ -1,9 +1,17 @@
-// Our word list: every food in Darija, French and Arabic.
+// ============================================================================
+// OUR WORD LIST: every food in Darija, French and Arabic
+//
+// This file has 2 parts:
+//   1. FOODS: the list. The whole project uses it.
+//   2. The functions that understand what people write or say,
+//      because Darija has no fixed spelling: "krafes", "krafess", "l-krafs".
+//
 // The AI only answers with the name on the left ("egg"). We choose the word on the screen.
 //   dz, fr, ar: the word that we show
 //   da:   how we say it in Darija, in Arabic letters (this is what the mic hears)
 //   also: other words or spellings that people use. We understand them, but we never show them.
 // A word is wrong or missing? Change it here, nowhere else.
+// ============================================================================
 export const FOODS = {
   // Vegetables
   tomato: { dz: 'maticha', fr: 'tomates', ar: 'طماطم', da: 'ماطيشة', also: ['tomate', 'matecha'] },
@@ -199,6 +207,7 @@ function distance(a, b) {
 }
 
 // findFood('krafess') -> 'celery'. Returns undefined when we do not know the word.
+// It tries in this order: the exact word, the word without its article, then a nearby spelling.
 // spoken: the word comes from the mic.
 export function findFood(word, spoken = false) {
   const text = simple(word);
@@ -209,6 +218,7 @@ export function findFood(word, spoken = false) {
   return IDS.get(short) ?? closest(text) ?? closest(short);
 }
 
+// The user made a small mistake: find the food with the nearest spelling.
 function closest(text) {
   if (text.length < 5) return undefined; // short words are too risky: louz and rouz
 
