@@ -49,6 +49,7 @@ export const TEXTS = {
 
     resultsTitle: 'Ha jouj wasfat dyalek!',
     editIngredients: 'Beddel l-ma9adir',
+    unknown: 'Ma 3refnach had l-kelma:',
     sampleNote: 'Hado ghir wasfat d l-mital. Zid l-key d Groq bach tjik wasfat dyal bessa7',
     ingredients: 'L-ma9adir',
     steps: 'T-tari9a',
@@ -125,6 +126,7 @@ export const TEXTS = {
 
     resultsTitle: 'Voilà tes 2 recettes !',
     editIngredients: 'Changer les ingrédients',
+    unknown: 'Je ne connais pas ce mot :',
     sampleNote: "Ce sont des recettes d'exemple. Ajoute une clé Groq pour avoir de vraies recettes",
     ingredients: 'Ingrédients',
     steps: 'Préparation',
@@ -201,6 +203,7 @@ export const TEXTS = {
 
     resultsTitle: 'إليك وصفتان!',
     editIngredients: 'تغيير المكونات',
+    unknown: 'لم أفهم هذه الكلمة:',
     sampleNote: 'هذه وصفات تجريبية فقط. أضف مفتاح Groq لتحصل على وصفات حقيقية',
     ingredients: 'المكونات',
     steps: 'الطريقة',

@@ -1,6 +1,6 @@
 // The heart of the app: the state, and what every button does.
 import { NO_SERVER, getKey, getRecipes, readPhoto, readVoice, saveKey } from './api.js';
-import { FOODS, translate } from './foods.js';
+import { FOODS, findFood, splitFoods, translate } from './foods.js';
 import { cutPhoto, record } from './media.js';
 import { showRecipes } from './recipes.js';
 import { SAMPLES } from './samples.js';
@@ -61,6 +61,7 @@ function drawTexts() {
   drawShelf();
   drawFound();
   drawError();
+  drawUnknown();
   if (state.results) showRecipes(state.results.recipes, state.meal, t());
 }
 
@@ -95,6 +96,14 @@ function drawFound() {
   };
   draw($('#found-list'), state.found.filter(inField), '×', t().remove);
   draw($('#maybe-list'), state.found.filter((food) => !food.sure && !inField(food)), '+', t().add);
+}
+
+// "We do not know this word: ..." above the recipes
+function drawUnknown() {
+  const words = state.found.flatMap((food) => Object.values(food.name)); // the names from a photo are fine
+  const unknown = splitFoods(field.value).filter((word) => !findFood(word) && !words.includes(word));
+  $('#unknown-note').hidden = unknown.length === 0;
+  $('#unknown-note span').textContent = `${t().unknown} ${unknown.join(t().comma)}`;
 }
 
 function drawPressedFoods() {
@@ -164,6 +173,7 @@ async function search() {
 
     state.results = { recipes, sample };
     $('#sample-note').hidden = !sample;
+    drawUnknown();
     showRecipes(recipes, state.meal, t());
     show('results');
   } catch (error) {

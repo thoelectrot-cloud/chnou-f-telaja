@@ -35,7 +35,8 @@ js/                 runs in the browser
   groq.js           everything about the AI: models, prompts
   recipes.js        draws the recipe cards
   media.js          photo and microphone
-  foods.js          the food list: every food in 3 languages
+  foods.js          the food list in 3 languages, and how we understand other spellings
+  darija.js         writes the recipes in Darija
   texts.js          all the other words, in 3 languages
   samples.js        sample recipes, used without a key
   utils.js          small helpers
@@ -66,7 +67,13 @@ assets/             drawings
 truffle: { dz: 'terfas', fr: 'truffes', ar: 'ترفاس' },
 ```
 
-For better recipes in Darija, change the words and sentences in `DARIJA`, in `js/groq.js`.
+Add other spellings with `also: ['terfass']`. Small mistakes, like "krafess", are understood without that.
+
+## How the Darija is written
+
+The AI is bad at Darija, so it never writes it. It only gives a plan in English, like `fry, onion, 3 minutes`.
+`js/darija.js` has the right sentence for each action: "9elli l-basla f zit l-3oud, 3 d9aye9."
+A sentence sounds wrong? Change it in `STEPS`, and it is right in every recipe.
 
 ## API
 
