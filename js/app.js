@@ -72,11 +72,14 @@ function drawMeals() {
 }
 
 function drawShelf() {
-  $('#shelf').innerHTML = SHELF.map((food) => `
+  const buttons = SHELF.map((food) => `
     <button type="button" data-food="${food}" aria-pressed="${hasWord(field.value, FOODS[food][state.lang])}">
       <img src="assets/food/${food}.svg" alt="">${icon('check')}<span>${FOODS[food][state.lang]}</span>
     </button>`).join('');
+
+  $('#shelf').innerHTML = `<div class="shelf-track">${buttons}${buttons}</div>`;
 }
+
 
 // The foods that the AI found. In the field: tap to remove. Not sure: tap to add.
 function drawFound() {

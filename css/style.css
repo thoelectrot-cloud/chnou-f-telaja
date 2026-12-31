@@ -208,6 +208,30 @@ body::after {
   50% { transform: translateY(-8px); }
 }
 
+.shelf {
+  overflow: hidden;
+  justify-content: flex-start;
+}
+
+.shelf-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+  width: max-content;
+  padding-inline-end: 36px;
+  animation: slide 32s linear infinite !important;
+}
+
+.shelf-track:has(button:hover) {
+  animation-play-state: paused !important;
+}
+
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
