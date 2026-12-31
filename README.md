@@ -30,6 +30,7 @@ After you change `.env`, stop with Ctrl+C and run `npm run dev` again.
 index.html          every screen, and the Tailwind theme
 css/style.css       colours, animations, what Tailwind cannot do
 js/                 runs in the browser
+  intro.js          the fridge that opens before the home page, with its sound
   app.js            buttons, form, changing screens
   api.js            calls our server, or Groq directly on GitHub Pages
   groq.js           everything about the AI: models, prompts
@@ -43,7 +44,7 @@ js/                 runs in the browser
 server/             runs in Node
   index.js          starts Express, gives the page, handles errors
   routes.js         the 3 URLs, checks the data
-assets/             drawings
+assets/             drawings, and the sound of the intro
 ```
 
 ## How one click works
